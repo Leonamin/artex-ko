@@ -61,11 +61,13 @@ export default function CommandsPage() {
 
   const [commands, setCommands] = React.useState<CommandRecord[]>([]);
   const [total, setTotal] = React.useState(0);
+  const [listFailed, setListFailed] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
 
   // 도구별 호출 횟수. 팝업을 열 때만 가져온다(집계 질의가 한 번 더 들어가므로 페이지를 넘길 때마다 부담하지 않는다).
   const [statsOpen, setStatsOpen] = React.useState(false);
   const [stats, setStats] = React.useState<ToolStat[]>([]);
+  const [statsFailed, setStatsFailed] = React.useState(false);
   const [statsLoading, setStatsLoading] = React.useState(false);
 
   // Selected execution is rendered in a right-side detail sheet.
@@ -87,6 +89,7 @@ export default function CommandsPage() {
   React.useEffect(() => {
     let alive = true;
     setLoading(true);
+    setListFailed(false);
     api
       .commands({ task: taskFilter || undefined, q: queryQ || undefined, page, size })
       .then((r) => {
@@ -96,6 +99,7 @@ export default function CommandsPage() {
       })
       .catch(() => {
         if (!alive) return;
+        setListFailed(true);
         setCommands([]);
         setTotal(0);
       })
@@ -110,10 +114,15 @@ export default function CommandsPage() {
     if (!statsOpen) return;
     let alive = true;
     setStatsLoading(true);
+    setStatsFailed(false);
     api
       .commandStats({ task: taskFilter || undefined, q: queryQ || undefined })
       .then((r) => alive && setStats(r.stats ?? []))
-      .catch(() => alive && setStats([]))
+      .catch(() => {
+        if (!alive) return;
+        setStatsFailed(true);
+        setStats([]);
+      })
       .finally(() => alive && setStatsLoading(false));
     return () => {
       alive = false;
@@ -139,7 +148,7 @@ export default function CommandsPage() {
       </div>
 
       {/* Toolbar */}
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="record-filters flex flex-wrap items-center gap-2">
         <div className="relative max-w-sm flex-1">
           <SearchIcon className="absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
@@ -156,7 +165,7 @@ export default function CommandsPage() {
           onChange={(e) => setTaskFilter(e.target.value.replace(/\D/g, ""))}
         />
         <Select value={String(size)} onValueChange={(v) => setSize(Number(v))}>
-          <SelectTrigger size="sm" className="w-28">
+          <SelectTrigger aria-label={tp("pageSize")} size="sm" className="w-28">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -183,6 +192,7 @@ export default function CommandsPage() {
             size="icon"
             className="size-8"
             disabled={page <= 0}
+            aria-label={tp("prev")}
             onClick={() => setPage((p) => Math.max(0, p - 1))}
           >
             <ChevronLeftIcon />
@@ -195,6 +205,7 @@ export default function CommandsPage() {
             size="icon"
             className="size-8"
             disabled={page + 1 >= totalPages}
+            aria-label={tp("next")}
             onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
           >
             <ChevronRightIcon />
@@ -203,10 +214,15 @@ export default function CommandsPage() {
       </div>
 
       {/* History table */}
-      <div className="flex h-[calc(100vh-13rem)] min-h-0 flex-col">
+      <div className="record-history flex h-[calc(100vh-13rem)] min-h-0 flex-col">
         <Card className="flex min-h-0 flex-1 flex-col overflow-hidden py-0">
-          <div className="min-h-0 flex-1 overflow-auto">
-            <Table>
+          <section
+            aria-label={t("title")}
+            // biome-ignore lint/a11y/noNoninteractiveTabindex: This independently scrolling area must accept keyboard focus.
+            tabIndex={0}
+            className="history-scroll min-h-0 flex-1 overflow-auto"
+          >
+            <Table className="history-table">
               <TableHeader className="sticky top-0 z-10 bg-card">
                 <TableRow>
                   <TableHead className="w-[130px]">{t("colTime")}</TableHead>
@@ -222,12 +238,21 @@ export default function CommandsPage() {
                   <TableRow>
                     <TableCell colSpan={6} className="py-12 text-center">
                       <Loader2Icon className="mx-auto h-5 w-5 animate-spin text-muted-foreground" />
+                      <span role="status" className="sr-only">
+                        {t("loading")}
+                      </span>
                     </TableCell>
                   </TableRow>
                 ) : commands.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={6} className="py-12 text-center text-sm text-muted-foreground">
-                      {t("empty")}
+                      {listFailed ? (
+                        <span role="alert" className="text-destructive">
+                          {t("loadFailed")}
+                        </span>
+                      ) : (
+                        t("empty")
+                      )}
                     </TableCell>
                   </TableRow>
                 ) : (
@@ -237,26 +262,28 @@ export default function CommandsPage() {
                       className={cn("cursor-pointer", selected?.id === cmd.id && "bg-accent hover:bg-accent")}
                       onClick={() => setSelected(cmd)}
                     >
-                      <TableCell className="text-xs text-muted-foreground tabular-nums">
+                      <TableCell data-label={t("colTime")} className="text-xs text-muted-foreground tabular-nums">
                         {fmtTime(cmd.created_at)}
                       </TableCell>
-                      <TableCell className="text-xs font-mono text-muted-foreground">#{cmd.exploration_id}</TableCell>
-                      <TableCell>
+                      <TableCell data-label={t("colTask")} className="text-xs font-mono text-muted-foreground">
+                        #{cmd.exploration_id}
+                      </TableCell>
+                      <TableCell data-label="Worker">
                         <Badge variant="outline" className="text-xs font-mono">
                           {cmd.worker || "-"}
                         </Badge>
                       </TableCell>
-                      <TableCell>
+                      <TableCell data-label={t("colTool")}>
                         <Badge variant="secondary" className="text-xs font-mono">
                           {cmd.tool || "-"}
                         </Badge>
                       </TableCell>
-                      <TableCell className="max-w-0">
+                      <TableCell data-label={t("colInput")} className="max-w-0">
                         <code className="block truncate font-mono text-xs">
                           {truncate(toolInput(cmd.command), CMD_MAX_LEN)}
                         </code>
                       </TableCell>
-                      <TableCell>
+                      <TableCell data-label={t("colStatus")}>
                         {cmd.is_error ? (
                           <Badge variant="destructive" className="text-xs">
                             {t("failed")}
@@ -272,7 +299,7 @@ export default function CommandsPage() {
                 )}
               </TableBody>
             </Table>
-          </div>
+          </section>
         </Card>
       </div>
 
@@ -300,13 +327,23 @@ export default function CommandsPage() {
             </DialogDescription>
           </DialogHeader>
 
-          {statsLoading && stats.length === 0 ? (
+          {statsLoading && stats.length === 0 && (
             <div className="py-10 text-center">
+              <span role="status" className="sr-only">
+                {t("statsLoading")}
+              </span>
               <Loader2Icon className="mx-auto h-5 w-5 animate-spin text-muted-foreground" />
             </div>
-          ) : stats.length === 0 ? (
+          )}
+          {statsFailed && !statsLoading && (
+            <p role="alert" className="py-10 text-center text-sm text-destructive">
+              {t("statsFailed")}
+            </p>
+          )}
+          {!statsFailed && !statsLoading && stats.length === 0 && (
             <div className="py-10 text-center text-sm text-muted-foreground">{t("statsEmpty")}</div>
-          ) : (
+          )}
+          {stats.length > 0 && (
             <div className="-mr-2 max-h-[55vh] space-y-1 overflow-auto pr-2">
               {stats.map((s) => (
                 <div key={s.tool} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-md p-2">
@@ -370,15 +407,25 @@ export default function CommandsPage() {
               <div className="grid min-h-0 flex-1 grid-rows-2 divide-y">
                 <div className="flex min-h-0 min-w-0 flex-col">
                   <div className="border-b px-5 py-2 text-xs font-medium text-muted-foreground">{t("inputLabel")}</div>
-                  <div className="min-h-0 flex-1 overflow-auto">
+                  <section
+                    aria-label={t("inputLabel")}
+                    // biome-ignore lint/a11y/noNoninteractiveTabindex: This independently scrolling area must accept keyboard focus.
+                    tabIndex={0}
+                    className="history-scroll min-h-0 flex-1 overflow-auto"
+                  >
                     <pre className="p-5 font-mono text-xs break-all whitespace-pre-wrap">
                       {toolInput(selected.command)}
                     </pre>
-                  </div>
+                  </section>
                 </div>
                 <div className="flex min-h-0 min-w-0 flex-col">
                   <div className="border-b px-5 py-2 text-xs font-medium text-muted-foreground">{t("outputLabel")}</div>
-                  <div className="min-h-0 flex-1 overflow-auto">
+                  <section
+                    aria-label={t("outputLabel")}
+                    // biome-ignore lint/a11y/noNoninteractiveTabindex: This independently scrolling area must accept keyboard focus.
+                    tabIndex={0}
+                    className="history-scroll min-h-0 flex-1 overflow-auto"
+                  >
                     <pre
                       className={cn(
                         "p-5 font-mono text-xs break-all whitespace-pre-wrap",
@@ -387,7 +434,7 @@ export default function CommandsPage() {
                     >
                       {selected.output || t("emptyOutput")}
                     </pre>
-                  </div>
+                  </section>
                 </div>
               </div>
             </>

@@ -33,7 +33,7 @@ const ASSET_TYPES: string[] = ["subdomain", "service", "app"];
 export default function AssetSyncPage() {
   const t = useTranslations("assetSync");
   return (
-    <div className="p-4 md:p-6">
+    <div>
       <div className="mb-4">
         <h1 className="font-semibold text-xl">{t("title")}</h1>
         <p className="text-muted-foreground text-sm">{t("subtitle")}</p>
@@ -209,6 +209,7 @@ function StatusBadge({ status, loading }: { status: SSStatus | null; loading: bo
 // ── 동기화 작업 영역(프로젝트/작업 기준) ──────────────────────────────────────
 
 function SyncWorkbench() {
+  const a11y = useTranslations("accessibility");
   const t = useTranslations("assetSync");
   const tp = useTranslations("pagination");
   const [dimension, setDimension] = React.useState<Dimension>("project");
@@ -305,7 +306,7 @@ function SyncWorkbench() {
       return projects.map((p) => (
         <TableRow key={p.id} className="cursor-pointer" onClick={() => toggle(p.id)}>
           <TableCell onClick={(e) => e.stopPropagation()}>
-            <Checkbox checked={selected.has(p.id)} onCheckedChange={() => toggle(p.id)} />
+            <Checkbox aria-label={p.name} checked={selected.has(p.id)} onCheckedChange={() => toggle(p.id)} />
           </TableCell>
           <TableCell className="font-medium">{p.name}</TableCell>
           <TableCell>{p.tag ? <Badge variant="secondary">{p.tag}</Badge> : "—"}</TableCell>
@@ -316,7 +317,11 @@ function SyncWorkbench() {
     return tasks.map((task) => (
       <TableRow key={task.id} className="cursor-pointer" onClick={() => toggle(task.name)}>
         <TableCell onClick={(e) => e.stopPropagation()}>
-          <Checkbox checked={selected.has(task.name)} onCheckedChange={() => toggle(task.name)} />
+          <Checkbox
+            aria-label={task.name}
+            checked={selected.has(task.name)}
+            onCheckedChange={() => toggle(task.name)}
+          />
         </TableCell>
         <TableCell className="font-medium">{task.name}</TableCell>
         <TableCell>
@@ -347,100 +352,109 @@ function SyncWorkbench() {
             <TabsTrigger value="project">{t("dimProject")}</TabsTrigger>
             <TabsTrigger value="task">{t("dimTask")}</TabsTrigger>
           </TabsList>
+          <TabsContent value={dimension} className="space-y-4">
+            {/* 자산 유형 + 옵션 */}
+            <div className="flex flex-wrap items-center gap-4">
+              <span className="font-medium text-sm">{t("syncAssetsLabel")}</span>
+              {ASSET_TYPES.map((key) => (
+                <label key={key} htmlFor={`at-${key}`} className="flex items-center gap-1.5 text-sm">
+                  <Checkbox
+                    id={`at-${key}`}
+                    checked={!!assetTypes[key]}
+                    onCheckedChange={(c) => setAssetTypes((prev) => ({ ...prev, [key]: !!c }))}
+                  />
+                  {t(`assetType.${key}`)}
+                </label>
+              ))}
+              {dimension === "project" && (
+                <label htmlFor="create-company" className="flex items-center gap-1.5 text-sm">
+                  <Checkbox
+                    id="create-company"
+                    checked={createCompany}
+                    onCheckedChange={(c) => setCreateCompany(!!c)}
+                  />
+                  {t("createCompany")}
+                </label>
+              )}
+            </div>
+
+            {/* 검색 + 동작 */}
+            <div className="flex items-center gap-2">
+              <div className="relative max-w-xs flex-1">
+                <SearchIcon className="absolute top-1/2 left-2 size-4 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  className="pl-8"
+                  placeholder={dimension === "project" ? t("searchProject") : t("searchTask")}
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      setPage(1);
+                      load();
+                    }
+                  }}
+                />
+              </div>
+              <Button aria-label={t("refresh")} variant="outline" size="sm" onClick={load} disabled={loading}>
+                <RefreshCwIcon className={loading ? "size-4 animate-spin" : "size-4"} />
+              </Button>
+              <div className="flex-1" />
+              <span className="text-muted-foreground text-xs">{t("selectedCount", { count: selected.size })}</span>
+              <Button onClick={runSync} disabled={syncing || selected.size === 0}>
+                <DownloadIcon className={syncing ? "size-4 animate-pulse" : "size-4"} /> {t("syncSelected")}
+              </Button>
+            </div>
+
+            {/* 목록 */}
+            <div className="rounded-md border">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="w-10">
+                      <Checkbox
+                        aria-label={a11y("allRows")}
+                        checked={rows.length > 0 && selected.size === rows.length}
+                        onCheckedChange={toggleAll}
+                      />
+                    </TableHead>
+                    <TableHead>{dimension === "project" ? t("colProjectName") : t("colTaskName")}</TableHead>
+                    {dimension === "project" ? (
+                      <>
+                        <TableHead>{t("colTag")}</TableHead>
+                        <TableHead className="text-right">{t("colAssetCount")}</TableHead>
+                      </>
+                    ) : (
+                      <>
+                        <TableHead>{t("colStatus")}</TableHead>
+                        <TableHead>{t("colTime")}</TableHead>
+                      </>
+                    )}
+                  </TableRow>
+                </TableHeader>
+                <TableBody>{renderRows()}</TableBody>
+              </Table>
+            </div>
+
+            {/* 페이지 나눔 */}
+            <div className="flex items-center justify-end gap-2">
+              <Button variant="outline" size="sm" disabled={page <= 1 || loading} onClick={() => setPage((p) => p - 1)}>
+                {tp("prev")}
+              </Button>
+              <span className="text-muted-foreground text-xs">{t("pageNo", { page })}</span>
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={rows.length < 50 || loading}
+                onClick={() => setPage((p) => p + 1)}
+              >
+                {tp("next")}
+              </Button>
+            </div>
+
+            {/* 결과 */}
+            {result && <SyncResult result={result} />}
+          </TabsContent>
         </Tabs>
-
-        {/* 자산 유형 + 옵션 */}
-        <div className="flex flex-wrap items-center gap-4">
-          <span className="font-medium text-sm">{t("syncAssetsLabel")}</span>
-          {ASSET_TYPES.map((key) => (
-            <label key={key} htmlFor={`at-${key}`} className="flex items-center gap-1.5 text-sm">
-              <Checkbox
-                id={`at-${key}`}
-                checked={!!assetTypes[key]}
-                onCheckedChange={(c) => setAssetTypes((prev) => ({ ...prev, [key]: !!c }))}
-              />
-              {t(`assetType.${key}`)}
-            </label>
-          ))}
-          {dimension === "project" && (
-            <label htmlFor="create-company" className="flex items-center gap-1.5 text-sm">
-              <Checkbox id="create-company" checked={createCompany} onCheckedChange={(c) => setCreateCompany(!!c)} />
-              {t("createCompany")}
-            </label>
-          )}
-        </div>
-
-        {/* 검색 + 동작 */}
-        <div className="flex items-center gap-2">
-          <div className="relative max-w-xs flex-1">
-            <SearchIcon className="absolute top-1/2 left-2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              className="pl-8"
-              placeholder={dimension === "project" ? t("searchProject") : t("searchTask")}
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  setPage(1);
-                  load();
-                }
-              }}
-            />
-          </div>
-          <Button variant="outline" size="sm" onClick={load} disabled={loading}>
-            <RefreshCwIcon className={loading ? "size-4 animate-spin" : "size-4"} />
-          </Button>
-          <div className="flex-1" />
-          <span className="text-muted-foreground text-xs">{t("selectedCount", { count: selected.size })}</span>
-          <Button onClick={runSync} disabled={syncing || selected.size === 0}>
-            <DownloadIcon className={syncing ? "size-4 animate-pulse" : "size-4"} /> {t("syncSelected")}
-          </Button>
-        </div>
-
-        {/* 목록 */}
-        <div className="rounded-md border">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="w-10">
-                  <Checkbox checked={rows.length > 0 && selected.size === rows.length} onCheckedChange={toggleAll} />
-                </TableHead>
-                <TableHead>{dimension === "project" ? t("colProjectName") : t("colTaskName")}</TableHead>
-                {dimension === "project" ? (
-                  <>
-                    <TableHead>{t("colTag")}</TableHead>
-                    <TableHead className="text-right">{t("colAssetCount")}</TableHead>
-                  </>
-                ) : (
-                  <>
-                    <TableHead>{t("colStatus")}</TableHead>
-                    <TableHead>{t("colTime")}</TableHead>
-                  </>
-                )}
-              </TableRow>
-            </TableHeader>
-            <TableBody>{renderRows()}</TableBody>
-          </Table>
-        </div>
-
-        {/* 페이지 나눔 */}
-        <div className="flex items-center justify-end gap-2">
-          <Button variant="outline" size="sm" disabled={page <= 1 || loading} onClick={() => setPage((p) => p - 1)}>
-            {tp("prev")}
-          </Button>
-          <span className="text-muted-foreground text-xs">{t("pageNo", { page })}</span>
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={rows.length < 50 || loading}
-            onClick={() => setPage((p) => p + 1)}
-          >
-            {tp("next")}
-          </Button>
-        </div>
-
-        {/* 결과 */}
-        {result && <SyncResult result={result} />}
       </CardContent>
     </Card>
   );

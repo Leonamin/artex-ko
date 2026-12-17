@@ -186,7 +186,12 @@ function JudgeCard() {
           <span className="text-xs text-muted-foreground">
             {cfg.enabled ? t("judge.enabled") : t("judge.disabled")}
           </span>
-          <Switch checked={cfg.enabled} disabled={loading} onCheckedChange={(v) => patch({ enabled: v })} />
+          <Switch
+            aria-label={t("judge.title")}
+            checked={cfg.enabled}
+            disabled={loading}
+            onCheckedChange={(v) => patch({ enabled: v })}
+          />
         </div>
       </div>
 
@@ -530,7 +535,7 @@ export default function InterceptPage() {
   // ---- render ----
 
   return (
-    <div className="flex flex-1 flex-col gap-5 p-6">
+    <div className="flex flex-1 flex-col gap-5">
       {/* ---- header ---- */}
       <div className="flex items-center gap-2.5">
         <ShieldAlertIcon className="h-5 w-5 shrink-0" />
@@ -642,17 +647,28 @@ export default function InterceptPage() {
                           <ActionBadge action={rule.action} label={t(`action.${rule.action}`)} />
                         </TableCell>
                         <TableCell className="text-center">
-                          <Switch checked={rule.enabled} onCheckedChange={() => handleToggle(rule)} />
+                          <Switch
+                            aria-label={t("rules.enabled", { name: rule.name })}
+                            checked={rule.enabled}
+                            onCheckedChange={() => handleToggle(rule)}
+                          />
                         </TableCell>
                         <TableCell>
                           <div className="flex items-center justify-end gap-0.5">
-                            <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => openEdit(rule)}>
+                            <Button
+                              size="icon"
+                              variant="ghost"
+                              className="h-7 w-7"
+                              aria-label={t("rules.edit", { name: rule.name })}
+                              onClick={() => openEdit(rule)}
+                            >
                               <PencilIcon className="h-3.5 w-3.5" />
                             </Button>
                             <Button
                               size="icon"
                               variant="ghost"
                               className="h-7 w-7 text-destructive hover:text-destructive"
+                              aria-label={t("rules.delete", { name: rule.name })}
                               onClick={() => handleDelete(rule.id)}
                             >
                               <Trash2Icon className="h-3.5 w-3.5" />

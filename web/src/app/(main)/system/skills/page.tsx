@@ -860,7 +860,7 @@ export default function SkillsPage() {
           </Popover>
         )}
       </div>
-      <div className="flex flex-1 overflow-hidden">
+      <div className="library-layout flex flex-1 overflow-hidden">
         {/* ── 左侧文件树 ── */}
         <div className="flex w-64 shrink-0 flex-col border-r">
           <div className="flex flex-col gap-2 border-b p-2">
@@ -891,112 +891,119 @@ export default function SkillsPage() {
               content — force it to block so long names truncate instead of
               widening the rows past the sidebar. */}
           <ScrollArea className="flex-1 [&>[data-slot=scroll-area-viewport]>div]:!block">
-            <div className="p-1">
-              {skills.map((s) => {
-                const isOpen = expanded.has(s.name);
-                const tree = buildTree(s.files);
-                const isSkillSelected = selected?.skill === s.name && selected.path === null;
-                return (
-                  <div key={s.name}>
-                    {/* skill 根节点 */}
-                    <div
-                      role="treeitem"
-                      tabIndex={0}
-                      aria-expanded={isOpen}
-                      aria-selected={isSkillSelected}
-                      className={cn(
-                        "group relative flex cursor-pointer select-none items-center gap-1 rounded px-2 py-1 text-sm",
-                        isSkillSelected ? "bg-accent text-accent-foreground" : "hover:bg-muted",
-                      )}
-                      onClick={() => {
-                        toggleExpanded(s.name);
-                        setSelected({ skill: s.name, path: null });
-                      }}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
+            {skills.length ? (
+              <div role="tree" aria-label={t("title")} className="p-1">
+                {skills.map((s) => {
+                  const isOpen = expanded.has(s.name);
+                  const tree = buildTree(s.files);
+                  const isSkillSelected = selected?.skill === s.name && selected.path === null;
+                  return (
+                    <div key={s.name}>
+                      {/* skill 根节点 */}
+                      <div
+                        role="treeitem"
+                        tabIndex={0}
+                        aria-expanded={isOpen}
+                        aria-selected={isSkillSelected}
+                        className={cn(
+                          "group relative flex cursor-pointer select-none items-center gap-1 rounded px-2 py-1 text-sm",
+                          isSkillSelected ? "bg-accent text-accent-foreground" : "hover:bg-muted",
+                        )}
+                        onClick={() => {
                           toggleExpanded(s.name);
                           setSelected({ skill: s.name, path: null });
-                        }
-                      }}
-                    >
-                      <ChevronRightIcon
-                        className={cn("size-3.5 shrink-0 transition-transform", isOpen && "rotate-90")}
-                      />
-                      {isOpen ? (
-                        <FolderOpenIcon className="size-3.5 shrink-0 text-blue-500" />
-                      ) : (
-                        <FolderIcon className="size-3.5 shrink-0 text-blue-500" />
-                      )}
-                      <span className="min-w-0 flex-1 truncate font-semibold" title={s.name}>
-                        {s.name}
-                      </span>
-                      {s.calls > 0 && (
-                        <span
-                          className="shrink-0 rounded bg-muted px-1 text-[10px] tabular-nums text-muted-foreground"
-                          title={t("callCountTitle", { count: s.calls, last: fmtTime(s.last_used, t("neverCalled")) })}
-                        >
-                          {s.calls}
-                        </span>
-                      )}
-                      <span
-                        className={cn(
-                          "absolute inset-y-0 right-1 hidden items-center gap-0.5 rounded pl-1 group-hover:flex",
-                          isSkillSelected ? "bg-accent" : "bg-muted",
-                        )}
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            toggleExpanded(s.name);
+                            setSelected({ skill: s.name, path: null });
+                          }
+                        }}
                       >
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          className="size-5"
-                          title={t("newFile")}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            startCreate(s.name, "", "file");
-                          }}
+                        <ChevronRightIcon
+                          className={cn("size-3.5 shrink-0 transition-transform", isOpen && "rotate-90")}
+                        />
+                        {isOpen ? (
+                          <FolderOpenIcon className="size-3.5 shrink-0 text-blue-500" />
+                        ) : (
+                          <FolderIcon className="size-3.5 shrink-0 text-blue-500" />
+                        )}
+                        <span className="min-w-0 flex-1 truncate font-semibold" title={s.name}>
+                          {s.name}
+                        </span>
+                        {s.calls > 0 && (
+                          <span
+                            className="shrink-0 rounded bg-muted px-1 text-[10px] tabular-nums text-muted-foreground"
+                            title={t("callCountTitle", {
+                              count: s.calls,
+                              last: fmtTime(s.last_used, t("neverCalled")),
+                            })}
+                          >
+                            {s.calls}
+                          </span>
+                        )}
+                        <span
+                          className={cn(
+                            "absolute inset-y-0 right-1 hidden items-center gap-0.5 rounded pl-1 group-hover:flex",
+                            isSkillSelected ? "bg-accent" : "bg-muted",
+                          )}
                         >
-                          <FilePlusIcon className="size-3 text-muted-foreground" />
-                        </Button>
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          className="size-5"
-                          title={t("newFolder")}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            startCreate(s.name, "", "dir");
-                          }}
-                        >
-                          <FolderPlusIcon className="size-3 text-muted-foreground" />
-                        </Button>
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          className="size-5"
-                          title={t("deleteSkillAction")}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setPendingDelete({ kind: "skill", skill: s.name });
-                          }}
-                        >
-                          <Trash2Icon className="size-3 text-destructive" />
-                        </Button>
-                      </span>
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            className="size-5"
+                            title={t("newFile")}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              startCreate(s.name, "", "file");
+                            }}
+                          >
+                            <FilePlusIcon className="size-3 text-muted-foreground" />
+                          </Button>
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            className="size-5"
+                            title={t("newFolder")}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              startCreate(s.name, "", "dir");
+                            }}
+                          >
+                            <FolderPlusIcon className="size-3 text-muted-foreground" />
+                          </Button>
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            className="size-5"
+                            title={t("deleteSkillAction")}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setPendingDelete({ kind: "skill", skill: s.name });
+                            }}
+                          >
+                            <Trash2Icon className="size-3 text-destructive" />
+                          </Button>
+                        </span>
+                      </div>
+
+                      {/* 展开：递归文件树 */}
+                      {isOpen && (
+                        <>
+                          {renderTree(tree, s.name, 0)}
+                          {creating?.skill === s.name && creating.inDir === "" && inlineInputJSX(22)}
+                        </>
+                      )}
                     </div>
-
-                    {/* 展开：递归文件树 */}
-                    {isOpen && (
-                      <>
-                        {renderTree(tree, s.name, 0)}
-                        {creating?.skill === s.name && creating.inDir === "" && inlineInputJSX(22)}
-                      </>
-                    )}
-                  </div>
-                );
-              })}
-
-              {skills.length === 0 && <p className="p-3 text-xs text-muted-foreground">{t("emptySidebar")}</p>}
-            </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <p role="status" className="p-4 text-xs text-muted-foreground">
+                {t("emptySidebar")}
+              </p>
+            )}
           </ScrollArea>
         </div>
 

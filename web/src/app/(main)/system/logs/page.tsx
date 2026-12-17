@@ -2,6 +2,7 @@
 
 import * as React from "react";
 
+import { CircleAlert, FileSearch, Info, Pause, Play, Search, TriangleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
@@ -9,7 +10,6 @@ import { Input } from "@/components/ui/input";
 import { sseUrl } from "@/lib/api";
 import { MOCK } from "@/lib/mock/enabled";
 import type { LogLine } from "@/lib/types";
-import { cn } from "@/lib/utils";
 
 // Mock 데모: 백엔드 SSE 가 없으므로 예시 로그 몇 줄을 채워 둔다.
 const MOCK_LOGS: LogLine[] = [
@@ -57,20 +57,11 @@ const MOCK_LOGS: LogLine[] = [
   },
 ];
 
-const levelTone: Record<LogLine["level"], string> = {
-  info: "text-foreground/80",
-  warn: "text-amber-600 dark:text-amber-400",
-  error: "text-red-600 dark:text-red-400",
-};
-const levelDot: Record<LogLine["level"], string> = {
-  info: "bg-muted-foreground/40",
-  warn: "bg-amber-500",
-  error: "bg-red-500",
-};
+const levelIcons = { info: Info, warn: TriangleAlert, error: CircleAlert } as const;
 
 function fmtTime(ts: string) {
   const d = new Date(ts);
-  if (isNaN(d.getTime())) return "";
+  if (Number.isNaN(d.getTime())) return "";
   const p = (n: number) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
 }
@@ -177,7 +168,7 @@ export default function LogsPage() {
       if (l.level === "warn") warn++;
       else if (l.level === "error") error++;
     }
-    return { warn, error, total: lines.length };
+    return { warn, error, all: lines.length, info: lines.length - warn - error };
   }, [lines]);
 
   return (
@@ -186,51 +177,64 @@ export default function LogsPage() {
         <h1 className="text-xl font-semibold tracking-tight">{t("title")}</h1>
         <p className="text-muted-foreground text-sm">{t("subtitle")}</p>
       </div>
-      <div className="flex flex-1 flex-col gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <Input
-            placeholder={t("filterPlaceholder")}
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            className="h-8 max-w-xs"
-          />
-          <div className="flex gap-1">
+      <div className="log-panel">
+        <div className="log-toolbar">
+          <div className="log-search">
+            <Search aria-hidden="true" size={16} />
+            <Input
+              placeholder={t("filterPlaceholder")}
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              aria-label={t("filterPlaceholder")}
+              className="h-9 pl-9"
+            />
+          </div>
+          <div className="log-levels">
             {(["all", "info", "warn", "error"] as const).map((lv) => (
               <Button
                 key={lv}
                 size="sm"
-                variant={level === lv ? "default" : "outline"}
+                variant="ghost"
+                aria-pressed={level === lv}
                 className="h-8"
                 onClick={() => setLevel(lv)}
               >
-                {lv === "all" ? t("all") : lv}
+                {t(lv)}
+                <span className="log-badge" aria-hidden="true">
+                  {counts[lv]}
+                </span>
               </Button>
             ))}
           </div>
           <Button
             size="sm"
+            aria-pressed={paused}
             variant={paused ? "default" : "outline"}
             className="h-8"
             onClick={() => setPaused((p) => !p)}
           >
+            {paused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
             {paused ? t("paused") : t("pause")}
           </Button>
           <Button size="sm" variant="outline" className="h-8" onClick={() => setLines([])}>
             {t("clear")}
           </Button>
-          <span className="ml-auto text-xs text-muted-foreground">
-            {t("totalLines", { count: counts.total })} ·{" "}
-            <span className="text-amber-600 dark:text-amber-400">{t("warnCount", { count: counts.warn })}</span> ·{" "}
-            <span className="text-red-600 dark:text-red-400">{t("errorCount", { count: counts.error })}</span>
+          <span className="sr-only">
+            {t("totalLines", { count: counts.all })} · {t("warnCount", { count: counts.warn })} ·{" "}
+            {t("errorCount", { count: counts.error })}
           </span>
         </div>
 
-        <div
+        <section
           onScroll={(e) => {
             const el = e.currentTarget;
             stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 40;
           }}
-          className="h-[calc(100vh-14rem)] overflow-auto rounded-lg border bg-card p-2 font-mono text-xs leading-relaxed"
+          className="log-stream"
+          data-slot="log-stream"
+          aria-label={t("title")}
+          // biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard users can scroll the log region independently.
+          tabIndex={0}
         >
           {hasMore && (
             <div className="flex justify-center py-2">
@@ -245,26 +249,40 @@ export default function LogsPage() {
               </Button>
             </div>
           )}
+          <div className="log-labels">
+            <span>{t("time")}</span>
+            <span>{t("level")}</span>
+            <span>{t("source")}</span>
+            <span>{t("content")}</span>
+          </div>
           {filtered.length === 0 ? (
-            <p className="py-10 text-center text-muted-foreground">{t("empty")}</p>
+            <div className="log-empty" role="status">
+              <FileSearch size={28} aria-hidden="true" />
+              <p>{q.trim() || level !== "all" ? t("noMatch") : t("empty")}</p>
+            </div>
           ) : (
             filtered.map((l) => {
               const body =
                 l.tag && l.text.startsWith("[" + l.tag + "]") ? l.text.slice(l.tag.length + 2).trimStart() : l.text;
+              const LevelIcon = levelIcons[l.level] ?? Info;
+              const [day, time] = fmtTime(l.ts).split(" ");
               return (
-                <div key={l.seq} className="flex items-start gap-2 px-1 py-0.5 hover:bg-muted/40">
-                  <span className={cn("mt-1.5 size-1.5 shrink-0 rounded-full", levelDot[l.level])} />
-                  <span className="shrink-0 tabular-nums text-muted-foreground">{fmtTime(l.ts)}</span>
-                  {l.tag && (
-                    <span className="shrink-0 rounded bg-muted px-1 text-[10px] text-foreground/70">{l.tag}</span>
-                  )}
-                  <span className={cn("min-w-0 whitespace-pre-wrap break-words", levelTone[l.level])}>{body}</span>
+                <div key={l.seq} className="log-entry" data-level={l.level}>
+                  <time dateTime={l.ts}>
+                    <span>{day}</span> {time}
+                  </time>
+                  <span className="log-severity">
+                    <LevelIcon size={14} aria-hidden="true" />
+                    {t(l.level)}
+                  </span>
+                  <code>{l.tag || "—"}</code>
+                  <span className="log-copy">{body}</span>
                 </div>
               );
             })
           )}
           <div ref={bottom} />
-        </div>
+        </section>
       </div>
     </div>
   );

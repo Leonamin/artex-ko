@@ -7,6 +7,12 @@
 @import "../styles/presets/soft-pop.css";
 @import "../styles/presets/tangerine.css";
 
+@import "../styles/console.css";
+@import "../styles/metrics.css";
+@import "../styles/records.css";
+@import "../styles/directory.css";
+@import "../styles/reading.css";
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
@@ -55,76 +61,76 @@
 /* Default theme styles (used when no data-theme-preset is set or when 'default' is selected).
 These serve as the fallback; there is no separate default.css file. */
 :root {
-  --radius: 0.625rem;
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --radius: 0.5rem;
+  --card: #ffffff;
+  --card-foreground: #142b36;
+  --popover: #ffffff;
+  --popover-foreground: #142b36;
+  --primary: #006a65;
+  --primary-foreground: #ffffff;
+  --secondary: #e4efef;
+  --secondary-foreground: #153743;
+  --muted: #ecf1f3;
+  --muted-foreground: #536875;
+  --accent: #def3ed;
+  --accent-foreground: #064a46;
+  --destructive: #b42b40;
+  --border: #dae4e7;
+  --input: #c7d4d9;
+  --ring: #007f76;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --sidebar: #112733;
+  --sidebar-foreground: #e7f2f6;
+  --sidebar-primary: #99f1da;
+  --sidebar-primary-foreground: #122d34;
+  --sidebar-accent: #244551;
+  --sidebar-accent-foreground: #bcfae9;
+  --sidebar-border: #2b424d;
+  --sidebar-ring: #8fead7;
 
   /* fonts */
   --font-sans: var(--font-geist);
   --font-mono: var(--font-geist-mono);
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  --background: #f4f7f8;
+  --foreground: #142b36;
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+  --background: #0d181e;
+  --foreground: #ebf4f6;
+  --card: #14252e;
+  --card-foreground: #ebf4f6;
+  --popover: #192e38;
+  --popover-foreground: #ebf4f6;
+  --primary: #78e0cb;
+  --primary-foreground: #0a302f;
+  --secondary: #223c45;
+  --secondary-foreground: #e9f4f5;
+  --muted: #20343d;
+  --muted-foreground: #aec2ca;
+  --accent: #20423e;
+  --accent-foreground: #b7f6e7;
+  --destructive: #ffa2a9;
+  --border: #2d424c;
+  --input: #445f69;
+  --ring: #7bdac7;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --sidebar: #0a141a;
+  --sidebar-foreground: #dfebee;
+  --sidebar-primary: #94e9d6;
+  --sidebar-primary-foreground: #122d34;
+  --sidebar-accent: #19363b;
+  --sidebar-accent-foreground: #b0f4e5;
+  --sidebar-border: #22343a;
+  --sidebar-ring: #9fe2d5;
 }
 
 @layer base {

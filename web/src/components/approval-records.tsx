@@ -153,7 +153,11 @@ function CodeBlock({ label, text, truncated = false }: { label: string; text: st
           </Button>
         ) : null}
       </div>
-      <pre className="max-h-80 min-w-0 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-muted/60 p-3 font-mono text-xs leading-6 [overflow-wrap:anywhere]">
+      <pre
+        // biome-ignore lint/a11y/noNoninteractiveTabindex: Long entries need keyboard scrolling.
+        tabIndex={0}
+        className="max-h-80 min-w-0 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-muted/60 p-3 font-mono text-xs leading-6 [overflow-wrap:anywhere]"
+      >
         {text || t("notRecorded")}
       </pre>
       {truncated ? <p className="text-muted-foreground text-xs">{t("truncatedNote")}</p> : null}
@@ -802,7 +806,7 @@ export function ApprovalRecords({ taskId }: { taskId?: string }) {
     }));
   const title = taskId ? t("title.task") : t("title.history");
   return (
-    <div className="flex min-w-0 flex-col gap-5">
+    <div className="approval-journal flex min-w-0 flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <ClipboardListIcon className="size-5 text-muted-foreground" />
@@ -882,7 +886,7 @@ export function ApprovalRecords({ taskId }: { taskId?: string }) {
         </Alert>
       ) : null}
       {pending.length ? (
-        <section className="overflow-hidden rounded-xl border">
+        <section className="approval-pending overflow-hidden rounded-xl border bg-card">
           <div className="flex items-center gap-2 border-b bg-muted/40 px-4 py-3 font-medium text-sm">
             <ShieldAlertIcon className="size-4" />
             {t("pendingSection", { count: pending.length })}{" "}
@@ -897,7 +901,7 @@ export function ApprovalRecords({ taskId }: { taskId?: string }) {
           />
         </section>
       ) : null}
-      <section className="overflow-hidden rounded-xl border">
+      <section className="approval-history overflow-hidden rounded-xl border bg-card" aria-busy={loading}>
         <div className="border-b px-4 py-3 font-medium text-sm">
           {filtered ? t("filteredResults") : t("allRecords")} ({total})
         </div>

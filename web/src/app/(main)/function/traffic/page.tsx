@@ -371,7 +371,7 @@ export default function TrafficPage() {
       </div>
 
       {/* Toolbar */}
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="record-filters flex flex-wrap items-center gap-2">
         <Popover open={pickerOpen} onOpenChange={setPickerOpen}>
           <PopoverTrigger asChild>
             <Button variant="outline" size="sm" className="h-8">
@@ -498,7 +498,7 @@ export default function TrafficPage() {
           />
         </div>
         <Select value={method} onValueChange={setMethod}>
-          <SelectTrigger size="sm" className="w-32">
+          <SelectTrigger aria-label={t("toolbar.method")} size="sm" className="w-32">
             <SelectValue placeholder={t("toolbar.method")} />
           </SelectTrigger>
           <SelectContent>
@@ -511,7 +511,7 @@ export default function TrafficPage() {
           </SelectContent>
         </Select>
         <Select value={String(size)} onValueChange={(v) => setSize(Number(v))}>
-          <SelectTrigger size="sm" className="w-28">
+          <SelectTrigger aria-label={tp("pageSize")} size="sm" className="w-28">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -533,6 +533,7 @@ export default function TrafficPage() {
             size="icon"
             className="size-8"
             disabled={page <= 0}
+            aria-label={tp("prev")}
             onClick={() => setPage((p) => Math.max(0, p - 1))}
           >
             <ChevronLeftIcon />
@@ -545,6 +546,7 @@ export default function TrafficPage() {
             size="icon"
             className="size-8"
             disabled={page + 1 >= pageCount}
+            aria-label={tp("next")}
             onClick={() => setPage((p) => Math.min(pageCount - 1, p + 1))}
           >
             <ChevronRightIcon />
@@ -572,7 +574,7 @@ export default function TrafficPage() {
           />
         </div>
         <Select value={statusFilter} onValueChange={setStatusFilter}>
-          <SelectTrigger size="sm" className="w-28">
+          <SelectTrigger aria-label={t("filters.status")} size="sm" className="w-28">
             <SelectValue placeholder={t("filters.status")} />
           </SelectTrigger>
           <SelectContent>

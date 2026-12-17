@@ -575,6 +575,7 @@ export function OverviewTab({ taskId }: { taskId: string }) {
           {/* 추가 폼 */}
           <div className="flex flex-wrap items-center gap-2">
             <NativeSelect
+              aria-label={t("constraints.title")}
               size="sm"
               value={conKind}
               onChange={(e) => setConKind(e.target.value as TaskConstraint["kind"])}
@@ -609,6 +610,7 @@ export function OverviewTab({ taskId }: { taskId: string }) {
                 editingConId === c.id ? (
                   <div key={c.id} className="flex flex-wrap items-center gap-2 rounded-md border px-2.5 py-1.5">
                     <NativeSelect
+                      aria-label={t("constraints.title")}
                       size="sm"
                       value={editConKind}
                       onChange={(e) => setEditConKind(e.target.value as TaskConstraint["kind"])}
@@ -703,7 +705,9 @@ export function OverviewTab({ taskId }: { taskId: string }) {
                 {t("coverage.testedOf", { tested: coverage.tested, total: coverage.denominator })}
               </span>
             </div>
-            {coverage.pct != null && <Progress value={Math.round(coverage.pct * 100)} />}
+            {coverage.pct != null && (
+              <Progress aria-label={t("coverage.title")} value={Math.round(coverage.pct * 100)} />
+            )}
             {coverage.by_type.length > 0 && (
               <div className="flex flex-wrap gap-1.5 text-xs">
                 {coverage.by_type.map((b) => (
@@ -804,6 +808,7 @@ export function OverviewTab({ taskId }: { taskId: string }) {
           {/* 추가 폼 */}
           <div className="flex flex-wrap items-center gap-2">
             <NativeSelect
+              aria-label={t("scope.title")}
               size="sm"
               value={scopeKind}
               onChange={(e) => setScopeKind(e.target.value as TaskScopeRow["kind"])}
@@ -910,7 +915,7 @@ export function OverviewTab({ taskId }: { taskId: string }) {
             <div className="text-xs text-muted-foreground">
               {t("heartbeat.goals", { met: task?.goals_met ?? 0, total: task?.goals_total ?? 0 })}
             </div>
-            <Progress value={goalsPct} className="mt-2" />
+            <Progress aria-label={t("goals.title")} value={goalsPct} className="mt-2" />
           </div>
           {task?.completed_unix && task.completed_unix > 0 ? (
             <div>
@@ -1050,6 +1055,7 @@ const TASK_RULE_KIND_OPTIONS: { value: AssetInterceptKind; placeholder: string }
 // TaskInterceptRulesCard 는 작업 상세 총람에서 「작업 단위 자산 가로채기 / 허용 규칙」을 관리한다:
 // 목록 + 추가 + 인라인 편집 + 삭제 + 사용 토글. 규칙은 현재 작업에만 적용되고 전역 표에는 들어가지 않는다.
 function TaskInterceptRulesCard({ taskId }: { taskId: string }) {
+  const a11y = useTranslations("accessibility");
   const t = useTranslations("taskDetail.overviewTab");
   const [rules, setRules] = React.useState<AssetInterceptRule[]>([]);
   const [busy, setBusy] = React.useState(false);
@@ -1159,11 +1165,21 @@ function TaskInterceptRulesCard({ taskId }: { taskId: string }) {
       <CardContent className="flex flex-col gap-3">
         {/* 추가 폼 */}
         <div className="flex flex-wrap items-center gap-2">
-          <NativeSelect size="sm" value={newAction} onChange={(e) => setNewAction(e.target.value as "block" | "allow")}>
+          <NativeSelect
+            aria-label={a11y("action")}
+            size="sm"
+            value={newAction}
+            onChange={(e) => setNewAction(e.target.value as "block" | "allow")}
+          >
             <NativeSelectOption value="block">{t("rule.block")}</NativeSelectOption>
             <NativeSelectOption value="allow">{t("rule.allow")}</NativeSelectOption>
           </NativeSelect>
-          <NativeSelect size="sm" value={newKind} onChange={(e) => setNewKind(e.target.value as AssetInterceptKind)}>
+          <NativeSelect
+            aria-label={a11y("type")}
+            size="sm"
+            value={newKind}
+            onChange={(e) => setNewKind(e.target.value as AssetInterceptKind)}
+          >
             {TASK_RULE_KIND_OPTIONS.map((o) => (
               <NativeSelectOption key={o.value} value={o.value}>
                 {t(`rule.kind.${o.value}`)}
@@ -1199,6 +1215,7 @@ function TaskInterceptRulesCard({ taskId }: { taskId: string }) {
               editId === r.id ? (
                 <div key={r.id} className="flex flex-wrap items-center gap-2 rounded-md border px-2.5 py-1.5">
                   <NativeSelect
+                    aria-label={a11y("action")}
                     size="sm"
                     value={editAction}
                     onChange={(e) => setEditAction(e.target.value as "block" | "allow")}
@@ -1207,6 +1224,7 @@ function TaskInterceptRulesCard({ taskId }: { taskId: string }) {
                     <NativeSelectOption value="allow">{t("rule.allow")}</NativeSelectOption>
                   </NativeSelect>
                   <NativeSelect
+                    aria-label={a11y("type")}
                     size="sm"
                     value={editKind}
                     onChange={(e) => setEditKind(e.target.value as AssetInterceptKind)}

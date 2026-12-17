@@ -8,11 +8,10 @@ import { useTranslations } from "next-intl";
 
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
-import { useCurrentUser } from "@/hooks/use-current-user";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import { sidebarItems } from "@/navigation/sidebar/sidebar-items";
 
-import { AccountSwitcher } from "./sidebar/account-switcher";
 import { LayoutControls } from "./sidebar/layout-controls";
 import { SearchDialog } from "./sidebar/search-dialog";
 import { ThemeSwitcher } from "./sidebar/theme-switcher";
@@ -34,9 +33,12 @@ function isFullBleed(pathname: string) {
 }
 
 export function MainContent({ children }: { children: ReactNode }) {
-  const currentUser = useCurrentUser();
+  const nav = useTranslations("nav");
   const pathname = usePathname();
   const t = useTranslations("header");
+  const path = pathname.replace(/\/+$/, "").replace(/\/detail$/, "");
+  const item = sidebarItems.flatMap((group) => group.items).find((entry) => "url" in entry && entry.url === path);
+  const SectionIcon = item?.icon;
   const [version, setVersion] = useState("");
 
   useEffect(() => {
@@ -53,34 +55,51 @@ export function MainContent({ children }: { children: ReactNode }) {
   return (
     <>
       <header
+        data-app-header=""
         className={cn(
-          "flex h-12 shrink-0 items-center gap-2 border-b transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12",
+          "flex h-14 shrink-0 items-center gap-2 border-b",
           "[html[data-navbar-style=sticky]_&]:sticky [html[data-navbar-style=sticky]_&]:top-0 [html[data-navbar-style=sticky]_&]:z-50 [html[data-navbar-style=sticky]_&]:overflow-hidden [html[data-navbar-style=sticky]_&]:rounded-t-[inherit] [html[data-navbar-style=sticky]_&]:bg-background/50 [html[data-navbar-style=sticky]_&]:backdrop-blur-md",
         )}
       >
         <div className="flex w-full items-center justify-between px-4 lg:px-6">
-          <div className="flex items-center gap-1 lg:gap-2">
+          <div className="flex min-w-0 items-center gap-1 lg:gap-2">
             <SidebarTrigger className="-ml-1" />
             <Separator
               orientation="vertical"
               className="mx-2 data-[orientation=vertical]:h-4 data-[orientation=vertical]:self-center"
             />
-            <SearchDialog />
+            {item && (
+              <div className="flex min-w-0 items-center gap-2 text-sm">
+                <span className="hidden text-muted-foreground sm:inline">
+                  {nav(path.startsWith("/system/") ? "group.system" : "group.function")}
+                </span>
+                <span aria-hidden="true" className="hidden text-muted-foreground/60 sm:inline">
+                  /
+                </span>
+                {SectionIcon && (
+                  <SectionIcon className="hidden size-4 shrink-0 text-primary sm:block" aria-hidden="true" />
+                )}
+                <span className="truncate font-semibold">{nav(`item.${item.id}`)}</span>
+              </div>
+            )}
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5">
+            <SearchDialog />
             {version && (
-              <span className="font-medium text-muted-foreground text-xs tabular-nums">
+              <span className="hidden font-medium text-muted-foreground text-xs tabular-nums lg:inline">
                 {t("version", { version })}
               </span>
             )}
             <UpdateBadge />
             <LayoutControls />
             <ThemeSwitcher />
-            <AccountSwitcher users={[currentUser]} />
           </div>
         </div>
       </header>
-      <div className="min-h-0 min-w-0 flex-1 overflow-x-hidden p-4 has-data-[content-padding=false]:p-0 md:p-6 md:has-data-[content-padding=false]:p-0">
+      <div
+        data-view={item?.id}
+        className="min-h-0 min-w-0 flex-1 overflow-x-hidden p-4 has-data-[content-padding=false]:p-0 md:p-6 md:has-data-[content-padding=false]:p-0"
+      >
         {children}
       </div>
     </>

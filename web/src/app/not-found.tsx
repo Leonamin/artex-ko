@@ -4,17 +4,27 @@ import Link from "next/link";
 
 import { useTranslations } from "next-intl";
 
+import { BrandMark } from "@/components/brand-mark";
 import { Button } from "@/components/ui/button";
 
 export default function NotFound() {
   const t = useTranslations("notFound");
   return (
-    <div className="flex h-dvh flex-col items-center justify-center space-y-2 text-center">
-      <h1 className="font-semibold text-2xl">{t("title")}</h1>
-      <p className="text-muted-foreground">{t("description")}</p>
-      <Link prefetch={false} replace href="/function/tasks">
-        <Button variant="outline">{t("back")}</Button>
-      </Link>
-    </div>
+    <main className="not-found-view">
+      <div className="not-found-sheet">
+        <div className="auth-brand">
+          <BrandMark />
+          <span className="brand-wordmark">ARTEX</span>
+        </div>
+        <div className="status-code">404</div>
+        <h1>{t("title")}</h1>
+        <p>{t("description")}</p>
+        <Button asChild>
+          <Link prefetch={false} replace href="/function/tasks">
+            {t("back")}
+          </Link>
+        </Button>
+      </div>
+    </main>
   );
 }

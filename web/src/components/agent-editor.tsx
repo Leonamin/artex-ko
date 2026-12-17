@@ -502,7 +502,7 @@ export function AgentEditor({ agentKey, onSaved }: { agentKey: string; onSaved?:
                   )}
                   <span className="text-muted-foreground truncate flex-1">{ver.note}</span>
                   {ver.ts && (
-                    <span className="text-muted-foreground/60 shrink-0 tabular-nums">
+                    <span className="text-muted-foreground shrink-0 tabular-nums">
                       {new Date(ver.ts).toLocaleDateString("ko-KR", {
                         month: "2-digit",
                         day: "2-digit",
@@ -511,11 +511,23 @@ export function AgentEditor({ agentKey, onSaved }: { agentKey: string; onSaved?:
                       })}
                     </span>
                   )}
-                  <Button variant="ghost" size="icon-sm" className="size-6 shrink-0" onClick={() => setViewVer(ver)}>
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    className="size-6 shrink-0"
+                    aria-label={tr("version.view", { version: ver.version })}
+                    onClick={() => setViewVer(ver)}
+                  >
                     <EyeIcon className="size-3" />
                   </Button>
                   {i > 0 && versions[0] && (
-                    <Button variant="ghost" size="icon-sm" className="size-6 shrink-0" onClick={() => setDiffVer(ver)}>
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      className="size-6 shrink-0"
+                      aria-label={tr("version.compareCurrent")}
+                      onClick={() => setDiffVer(ver)}
+                    >
                       <GitCompareIcon className="size-3" />
                     </Button>
                   )}
@@ -545,9 +557,7 @@ export function AgentEditor({ agentKey, onSaved }: { agentKey: string; onSaved?:
                 <DialogDescription>
                   {viewVer?.note || tr("version.noNote")}
                   {viewVer?.ts && (
-                    <span className="ml-2 text-muted-foreground/60">
-                      {new Date(viewVer.ts).toLocaleString("ko-KR")}
-                    </span>
+                    <span className="ml-2 text-muted-foreground">{new Date(viewVer.ts).toLocaleString("ko-KR")}</span>
                   )}
                 </DialogDescription>
               </DialogHeader>
@@ -1082,7 +1092,7 @@ function AgentTriggersTab({ agentKey, agent }: { agentKey: string; agent?: Agent
                 void saveBehavior({ trigger_run_mode: rm });
               }}
             >
-              <SelectTrigger size="sm" className="h-8 w-40">
+              <SelectTrigger aria-label={tr("triggers.runMode")} size="sm" className="h-8 w-40">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent position="popper">
@@ -1103,7 +1113,7 @@ function AgentTriggersTab({ agentKey, agent }: { agentKey: string; agent?: Agent
                 void saveBehavior({ trigger_merge_mode: mm });
               }}
             >
-              <SelectTrigger size="sm" className="h-8 w-44">
+              <SelectTrigger aria-label={tr("triggers.mergeMode")} size="sm" className="h-8 w-44">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent position="popper">

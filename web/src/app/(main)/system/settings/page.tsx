@@ -39,7 +39,9 @@ export default function SystemSettingsPage() {
   const [globalProxyInput, setGlobalProxyInput] = React.useState("");
   const [savingGlobalProxy, setSavingGlobalProxy] = React.useState(false);
   const [testing, setTesting] = React.useState(false);
-  const [loaded, setLoaded] = React.useState(false);
+  const [readStatus, setReadStatus] = React.useState<"loading" | "ready" | "error">("loading");
+  const loaded = readStatus === "ready";
+  const statusMessage = { error: t("unavailable"), ready: t("subtitle"), loading: t("checking") }[readStatus];
   const [saving, setSaving] = React.useState(false);
   const [savingKey, setSavingKey] = React.useState(false);
   const [pyInterp, setPyInterp] = React.useState("");
@@ -108,11 +110,20 @@ export default function SystemSettingsPage() {
   };
 
   React.useEffect(() => {
+    let active = true;
     api
       .settings()
-      .then(apply)
-      .catch(() => undefined)
-      .finally(() => setLoaded(true));
+      .then((value) => {
+        if (!active) return;
+        apply(value);
+        setReadStatus("ready");
+      })
+      .catch(() => {
+        if (active) setReadStatus("error");
+      });
+    return () => {
+      active = false;
+    };
   }, [apply]);
 
   const toggleTraffic = (v: boolean) => {
@@ -266,393 +277,397 @@ export default function SystemSettingsPage() {
     <div className="flex flex-1 flex-col gap-4 md:gap-6">
       <div>
         <h1 className="text-xl font-semibold tracking-tight">{t("title")}</h1>
-        <p className="text-muted-foreground text-sm">{t("subtitle")}</p>
+        <p
+          role={readStatus === "error" ? "alert" : "status"}
+          className={readStatus === "error" ? "text-destructive" : "text-muted-foreground"}
+        >
+          {statusMessage}
+        </p>
       </div>
 
-      {/* 多列而非 grid：网络搜索卡片比其余高数倍，且高度随所选后端变化（brave/tavily
-          的 key 输入是条件渲染）。grid 会按最高的一张撑满整行、在旁边留下大片空白，
-          多列则自动按内容高度平衡填充。卡片间距靠 mb 而非 gap——多列布局下
-          column-gap 只管列间距，行间距要由子元素自己给。 */}
-      <div className="columns-1 gap-4 md:gap-6 lg:columns-2">
-        <UpdateCard />
-
-        <Card className="mb-4 break-inside-avoid md:mb-6">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <RadioTowerIcon className="size-4" />
-              {t("trafficCapture.title")}
-            </CardTitle>
-            <CardDescription>{t.rich("trafficCapture.desc", richTags)}</CardDescription>
-          </CardHeader>
-          <CardContent className="flex items-center justify-between gap-4">
-            <Label htmlFor="traffic-capture" className="text-sm font-normal text-muted-foreground">
-              {trafficCapture ? t("trafficCapture.on") : t("trafficCapture.off")}
-            </Label>
-            <Switch
-              id="traffic-capture"
-              checked={trafficCapture}
-              disabled={!loaded || saving}
-              onCheckedChange={toggleTraffic}
-            />
-          </CardContent>
-        </Card>
-
-        <Card className="mb-4 break-inside-avoid md:mb-6">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <RadioTowerIcon className="size-4" />
-              {t("agentBinding.title")}
-            </CardTitle>
-            <CardDescription id="agent-traffic-binding-description">
-              {t.rich("agentBinding.desc", richTags)}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex items-center justify-between gap-4">
-            <Label htmlFor="agent-traffic-binding" className="text-sm font-normal text-muted-foreground">
-              {agentTrafficBinding ? t("agentBinding.on") : t("agentBinding.off")}
-            </Label>
-            <Switch
-              id="agent-traffic-binding"
-              aria-describedby="agent-traffic-binding-description"
-              checked={agentTrafficBinding}
-              disabled={!loaded || saving}
-              onCheckedChange={toggleAgentTrafficBinding}
-            />
-          </CardContent>
-        </Card>
-
-        <Card className="mb-4 break-inside-avoid md:mb-6">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <RadioTowerIcon className="size-4" />
-              {t("globalProxy.title")}
-            </CardTitle>
-            <CardDescription>{t.rich("globalProxy.desc", richTags)}</CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-2">
-            <Label htmlFor="global-proxy" className="text-sm font-normal text-muted-foreground">
-              {t("globalProxy.addrLabel")}
-            </Label>
-            <div className="flex items-center gap-2">
-              <Input
-                id="global-proxy"
-                autoComplete="off"
-                placeholder={t("globalProxy.placeholder")}
-                value={globalProxyInput}
-                disabled={!loaded || savingGlobalProxy}
-                onChange={(e) => setGlobalProxyInput(e.target.value)}
-              />
-              <Button type="button" onClick={saveGlobalProxy} disabled={!loaded || savingGlobalProxy}>
-                {t("save")}
-              </Button>
-            </div>
-            <p className="text-muted-foreground text-xs">
-              {globalProxyInput.trim() ? t("globalProxy.configured") : t("globalProxy.notConfigured")}
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card className="mb-4 break-inside-avoid md:mb-6">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <ShieldAlertIcon className="size-4" />
-              {t("constraints.title")}
-            </CardTitle>
-            <CardDescription>{t.rich("constraints.desc", richTags)}</CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-4">
-            <div className="flex items-center justify-between gap-4">
-              <Label htmlFor="inject-planner" className="text-sm font-normal text-muted-foreground">
-                {t("constraints.injectPlanner")}
-                {injectPlanner ? t("onSuffix") : t("offSuffix")}
+      <div className="settings-sections">
+        <section aria-labelledby="settings-general">
+          <h2 id="settings-general">{t("groups.general")}</h2>
+          <UpdateCard />
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-base">
+                <KeyboardIcon className="size-4" />
+                {t("sendKey.title")}
+              </CardTitle>
+              <CardDescription>{t.rich("sendKey.desc", richTags)}</CardDescription>
+            </CardHeader>
+            <CardContent className="flex items-center justify-between gap-4">
+              <Label htmlFor="chat-send-mode" className="text-sm font-normal text-muted-foreground">
+                {t("sendKey.label")}
+              </Label>
+              <Select value={sendMode} onValueChange={(v) => setChatSendMode(v as ChatSendMode)}>
+                <SelectTrigger id="chat-send-mode" className="w-72">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {sendModeOptions.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </CardContent>
+          </Card>
+        </section>
+        <section aria-labelledby="settings-privacy">
+          <h2 id="settings-privacy">{t("groups.privacy")}</h2>
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-base">
+                <RadioTowerIcon className="size-4" />
+                {t("trafficCapture.title")}
+              </CardTitle>
+              <CardDescription>{t.rich("trafficCapture.desc", richTags)}</CardDescription>
+            </CardHeader>
+            <CardContent className="flex items-center justify-between gap-4">
+              <Label htmlFor="traffic-capture" className="text-sm font-normal text-muted-foreground">
+                {trafficCapture ? t("trafficCapture.on") : t("trafficCapture.off")}
               </Label>
               <Switch
-                id="inject-planner"
-                checked={injectPlanner}
-                disabled={!loaded}
-                onCheckedChange={toggleInjectPlanner}
-              />
-            </div>
-            <div className="flex items-center justify-between gap-4">
-              <Label htmlFor="inject-worker" className="text-sm font-normal text-muted-foreground">
-                {t("constraints.injectWorker")}
-                {injectWorker ? t("onSuffix") : t("offSuffix")}
-              </Label>
-              <Switch
-                id="inject-worker"
-                checked={injectWorker}
-                disabled={!loaded}
-                onCheckedChange={toggleInjectWorker}
-              />
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="mb-4 break-inside-avoid md:mb-6">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <FlaskConicalIcon className="size-4" />
-              {t("experimental.title")}
-            </CardTitle>
-            <CardDescription>{t.rich("experimental.desc", richTags)}</CardDescription>
-          </CardHeader>
-          <CardContent className="flex items-center justify-between gap-4">
-            <Label htmlFor="noa-compaction" className="text-sm font-normal text-muted-foreground">
-              {t("experimental.noaLabel")}
-              {noaCompaction ? t("onSuffix") : t("offSuffix")}
-            </Label>
-            <Switch
-              id="noa-compaction"
-              checked={noaCompaction}
-              disabled={!loaded}
-              onCheckedChange={toggleNoaCompaction}
-            />
-          </CardContent>
-        </Card>
-
-        <Card className="mb-4 break-inside-avoid md:mb-6">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <SearchIcon className="size-4" />
-              {t("webSearch.title")}
-            </CardTitle>
-            <CardDescription>{t.rich("webSearch.desc", richTags)}</CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-4">
-            <div className="flex items-center justify-between gap-4">
-              <Label htmlFor="web-search" className="text-sm font-normal text-muted-foreground">
-                {webSearch ? t("webSearch.on") : t("webSearch.off")}
-              </Label>
-              <Switch
-                id="web-search"
-                checked={webSearch}
+                id="traffic-capture"
+                checked={trafficCapture}
                 disabled={!loaded || saving}
-                onCheckedChange={(v) => {
-                  setWebSearch(v); // optimistic
-                  saveWebSearch({ web_search_enabled: v });
-                }}
+                onCheckedChange={toggleTraffic}
               />
-            </div>
-
-            {webSearch && (
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-base">
+                <RadioTowerIcon className="size-4" />
+                {t("agentBinding.title")}
+              </CardTitle>
+              <CardDescription id="agent-traffic-binding-description">
+                {t.rich("agentBinding.desc", richTags)}
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="flex items-center justify-between gap-4">
+              <Label htmlFor="agent-traffic-binding" className="text-sm font-normal text-muted-foreground">
+                {agentTrafficBinding ? t("agentBinding.on") : t("agentBinding.off")}
+              </Label>
+              <Switch
+                id="agent-traffic-binding"
+                aria-describedby="agent-traffic-binding-description"
+                checked={agentTrafficBinding}
+                disabled={!loaded || saving}
+                onCheckedChange={toggleAgentTrafficBinding}
+              />
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-base">
+                <ShieldAlertIcon className="size-4" />
+                {t("constraints.title")}
+              </CardTitle>
+              <CardDescription>{t.rich("constraints.desc", richTags)}</CardDescription>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-4">
               <div className="flex items-center justify-between gap-4">
-                <Label className="text-sm font-normal text-muted-foreground">{t("webSearch.sourceLabel")}</Label>
-                <Select
-                  value={backend}
-                  disabled={!loaded || saving}
-                  onValueChange={(v) => {
-                    setBackend(v); // optimistic
-                    saveWebSearch({ web_search_backend: v });
-                  }}
-                >
-                  <SelectTrigger className="w-48 shrink-0">
-                    <SelectValue placeholder={t("webSearch.sourcePlaceholder")} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="ddgs">{t("webSearch.sourceDdgs")}</SelectItem>
-                    <SelectItem value="brave-free">{t("webSearch.sourceBrave")}</SelectItem>
-                    <SelectItem value="tavily">{t("webSearch.sourceTavily")}</SelectItem>
-                    <SelectItem value="deepseek">{t("webSearch.sourceDeepseek")}</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            )}
-
-            {webSearch && backend === "deepseek" && (
-              <div className="border-border/60 bg-muted/30 flex flex-col gap-2 rounded-md border p-3">
-                <p className="text-sm font-medium">{t("webSearch.deepseekTitle")}</p>
-                <p className="text-muted-foreground text-xs leading-relaxed">
-                  {t.rich("webSearch.deepseekDesc1", richTags)}
-                </p>
-                <p className="text-muted-foreground text-xs leading-relaxed">
-                  {t.rich("webSearch.deepseekDesc2", richTags)}
-                </p>
-                <p className="text-muted-foreground text-xs leading-relaxed">{t("webSearch.deepseekDesc3")}</p>
-              </div>
-            )}
-
-            {webSearch && backend === "brave-free" && (
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="brave-key" className="text-sm font-normal text-muted-foreground">
-                  {t("webSearch.braveKeyLabel")}
-                  {braveKeySet && <span className="ml-2 text-xs text-emerald-500">{t("configured")}</span>}
+                <Label htmlFor="inject-planner" className="text-sm font-normal text-muted-foreground">
+                  {t("constraints.injectPlanner")}
+                  {injectPlanner ? t("onSuffix") : t("offSuffix")}
                 </Label>
-                <div className="flex items-center gap-2">
-                  <Input
-                    id="brave-key"
-                    type="password"
-                    autoComplete="off"
-                    placeholder={
-                      braveKeySet ? t("webSearch.braveKeyPlaceholderSet") : t("webSearch.braveKeyPlaceholderUnset")
-                    }
-                    value={braveKeyInput}
-                    disabled={!loaded || savingKey}
-                    onChange={(e) => setBraveKeyInput(e.target.value)}
-                  />
-                  <Button
-                    type="button"
-                    onClick={saveBraveKey}
-                    disabled={!loaded || savingKey || braveKeyInput.trim() === ""}
-                  >
-                    {t("save")}
-                  </Button>
-                </div>
-                {braveNeedsKey && <p className="text-xs text-amber-500">{t("webSearch.braveNeedsKey")}</p>}
-                <p className="text-muted-foreground text-xs">{t("webSearch.braveQuota")}</p>
+                <Switch
+                  id="inject-planner"
+                  checked={injectPlanner}
+                  disabled={!loaded}
+                  onCheckedChange={toggleInjectPlanner}
+                />
               </div>
-            )}
-
-            {webSearch && backend === "tavily" && (
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="tavily-key" className="text-sm font-normal text-muted-foreground">
-                  {t("webSearch.tavilyKeyLabel")}
-                  {tavilyKeySet && <span className="ml-2 text-xs text-emerald-500">{t("configured")}</span>}
+              <div className="flex items-center justify-between gap-4">
+                <Label htmlFor="inject-worker" className="text-sm font-normal text-muted-foreground">
+                  {t("constraints.injectWorker")}
+                  {injectWorker ? t("onSuffix") : t("offSuffix")}
                 </Label>
-                <div className="flex items-center gap-2">
-                  <Input
-                    id="tavily-key"
-                    type="password"
-                    autoComplete="off"
-                    placeholder={
-                      tavilyKeySet ? t("webSearch.tavilyKeyPlaceholderSet") : t("webSearch.tavilyKeyPlaceholderUnset")
-                    }
-                    value={tavilyKeyInput}
-                    disabled={!loaded || savingTavilyKey}
-                    onChange={(e) => setTavilyKeyInput(e.target.value)}
-                  />
-                  <Button
-                    type="button"
-                    onClick={saveTavilyKey}
-                    disabled={!loaded || savingTavilyKey || tavilyKeyInput.trim() === ""}
-                  >
-                    {t("save")}
-                  </Button>
-                </div>
-                {webSearch && backend === "tavily" && !tavilyKeySet && (
-                  <p className="text-xs text-amber-500">{t("webSearch.tavilyNeedsKey")}</p>
-                )}
-                <p className="text-muted-foreground text-xs">{t("webSearch.tavilyGetKey")}</p>
+                <Switch
+                  id="inject-worker"
+                  checked={injectWorker}
+                  disabled={!loaded}
+                  onCheckedChange={toggleInjectWorker}
+                />
               </div>
-            )}
-
-            {webSearch && (
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="ws-proxy" className="text-sm font-normal text-muted-foreground">
-                  {t("webSearch.proxyLabel")}
-                </Label>
-                <div className="flex items-center gap-2">
-                  <Input
-                    id="ws-proxy"
-                    autoComplete="off"
-                    placeholder={t("webSearch.proxyPlaceholder")}
-                    value={proxyInput}
-                    disabled={!loaded || savingProxy}
-                    onChange={(e) => setProxyInput(e.target.value)}
-                  />
-                  <Button type="button" onClick={saveProxy} disabled={!loaded || savingProxy}>
-                    {t("save")}
-                  </Button>
-                </div>
-                <p className="text-muted-foreground text-xs">{t("webSearch.proxyHint")}</p>
-              </div>
-            )}
-
-            {webSearch && (
-              <div className="flex items-center justify-between gap-4 border-t pt-4">
-                <p className="text-muted-foreground text-xs">{t("webSearch.testHint")}</p>
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={runTest}
-                  disabled={!loaded || testing}
-                  className="shrink-0"
-                >
-                  {testing ? t("webSearch.testRunning") : t("webSearch.testButton")}
+            </CardContent>
+          </Card>
+        </section>
+        <section aria-labelledby="settings-connection">
+          <h2 id="settings-connection">{t("groups.connection")}</h2>
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-base">
+                <RadioTowerIcon className="size-4" />
+                {t("globalProxy.title")}
+              </CardTitle>
+              <CardDescription>{t.rich("globalProxy.desc", richTags)}</CardDescription>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-2">
+              <Label htmlFor="global-proxy" className="text-sm font-normal text-muted-foreground">
+                {t("globalProxy.addrLabel")}
+              </Label>
+              <div className="flex items-center gap-2">
+                <Input
+                  id="global-proxy"
+                  autoComplete="off"
+                  placeholder={t("globalProxy.placeholder")}
+                  value={globalProxyInput}
+                  disabled={!loaded || savingGlobalProxy}
+                  onChange={(e) => setGlobalProxyInput(e.target.value)}
+                />
+                <Button type="button" onClick={saveGlobalProxy} disabled={!loaded || savingGlobalProxy}>
+                  {t("save")}
                 </Button>
               </div>
-            )}
-          </CardContent>
-        </Card>
+              <p className="text-muted-foreground text-xs">
+                {globalProxyInput.trim() ? t("globalProxy.configured") : t("globalProxy.notConfigured")}
+              </p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-base">
+                <SearchIcon className="size-4" />
+                {t("webSearch.title")}
+              </CardTitle>
+              <CardDescription>{t.rich("webSearch.desc", richTags)}</CardDescription>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-4">
+              <div className="flex items-center justify-between gap-4">
+                <Label htmlFor="web-search" className="text-sm font-normal text-muted-foreground">
+                  {webSearch ? t("webSearch.on") : t("webSearch.off")}
+                </Label>
+                <Switch
+                  id="web-search"
+                  checked={webSearch}
+                  disabled={!loaded || saving}
+                  onCheckedChange={(v) => {
+                    setWebSearch(v); // optimistic
+                    saveWebSearch({ web_search_enabled: v });
+                  }}
+                />
+              </div>
 
-        <Card className="mb-4 break-inside-avoid md:mb-6">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <RadioTowerIcon className="size-4" />
-              {t("python.title")}
-            </CardTitle>
-            <CardDescription>{t.rich("python.desc", richTags)}</CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-3">
-            <div className="flex items-center gap-2">
-              <Input
-                className="font-mono text-sm"
-                placeholder={t("python.placeholder")}
-                value={pyInterp}
-                disabled={!loaded || saving}
-                onChange={(e) => setPyInterp(e.target.value)}
+              {webSearch && (
+                <div className="flex items-center justify-between gap-4">
+                  <Label className="text-sm font-normal text-muted-foreground">{t("webSearch.sourceLabel")}</Label>
+                  <Select
+                    value={backend}
+                    disabled={!loaded || saving}
+                    onValueChange={(v) => {
+                      setBackend(v); // optimistic
+                      saveWebSearch({ web_search_backend: v });
+                    }}
+                  >
+                    <SelectTrigger aria-label={t("webSearch.sourcePlaceholder")} className="w-48 shrink-0">
+                      <SelectValue placeholder={t("webSearch.sourcePlaceholder")} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="ddgs">{t("webSearch.sourceDdgs")}</SelectItem>
+                      <SelectItem value="brave-free">{t("webSearch.sourceBrave")}</SelectItem>
+                      <SelectItem value="tavily">{t("webSearch.sourceTavily")}</SelectItem>
+                      <SelectItem value="deepseek">{t("webSearch.sourceDeepseek")}</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
+
+              {webSearch && backend === "deepseek" && (
+                <div className="border-border/60 bg-muted/30 flex flex-col gap-2 rounded-md border p-3">
+                  <p className="text-sm font-medium">{t("webSearch.deepseekTitle")}</p>
+                  <p className="text-muted-foreground text-xs leading-relaxed">
+                    {t.rich("webSearch.deepseekDesc1", richTags)}
+                  </p>
+                  <p className="text-muted-foreground text-xs leading-relaxed">
+                    {t.rich("webSearch.deepseekDesc2", richTags)}
+                  </p>
+                  <p className="text-muted-foreground text-xs leading-relaxed">{t("webSearch.deepseekDesc3")}</p>
+                </div>
+              )}
+
+              {webSearch && backend === "brave-free" && (
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor="brave-key" className="text-sm font-normal text-muted-foreground">
+                    {t("webSearch.braveKeyLabel")}
+                    {braveKeySet && <span className="ml-2 text-xs text-emerald-500">{t("configured")}</span>}
+                  </Label>
+                  <div className="flex items-center gap-2">
+                    <Input
+                      id="brave-key"
+                      type="password"
+                      autoComplete="off"
+                      placeholder={
+                        braveKeySet ? t("webSearch.braveKeyPlaceholderSet") : t("webSearch.braveKeyPlaceholderUnset")
+                      }
+                      value={braveKeyInput}
+                      disabled={!loaded || savingKey}
+                      onChange={(e) => setBraveKeyInput(e.target.value)}
+                    />
+                    <Button
+                      type="button"
+                      onClick={saveBraveKey}
+                      disabled={!loaded || savingKey || braveKeyInput.trim() === ""}
+                    >
+                      {t("save")}
+                    </Button>
+                  </div>
+                  {braveNeedsKey && <p className="text-xs text-amber-500">{t("webSearch.braveNeedsKey")}</p>}
+                  <p className="text-muted-foreground text-xs">{t("webSearch.braveQuota")}</p>
+                </div>
+              )}
+
+              {webSearch && backend === "tavily" && (
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor="tavily-key" className="text-sm font-normal text-muted-foreground">
+                    {t("webSearch.tavilyKeyLabel")}
+                    {tavilyKeySet && <span className="ml-2 text-xs text-emerald-500">{t("configured")}</span>}
+                  </Label>
+                  <div className="flex items-center gap-2">
+                    <Input
+                      id="tavily-key"
+                      type="password"
+                      autoComplete="off"
+                      placeholder={
+                        tavilyKeySet ? t("webSearch.tavilyKeyPlaceholderSet") : t("webSearch.tavilyKeyPlaceholderUnset")
+                      }
+                      value={tavilyKeyInput}
+                      disabled={!loaded || savingTavilyKey}
+                      onChange={(e) => setTavilyKeyInput(e.target.value)}
+                    />
+                    <Button
+                      type="button"
+                      onClick={saveTavilyKey}
+                      disabled={!loaded || savingTavilyKey || tavilyKeyInput.trim() === ""}
+                    >
+                      {t("save")}
+                    </Button>
+                  </div>
+                  {webSearch && backend === "tavily" && !tavilyKeySet && (
+                    <p className="text-xs text-amber-500">{t("webSearch.tavilyNeedsKey")}</p>
+                  )}
+                  <p className="text-muted-foreground text-xs">{t("webSearch.tavilyGetKey")}</p>
+                </div>
+              )}
+
+              {webSearch && (
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor="ws-proxy" className="text-sm font-normal text-muted-foreground">
+                    {t("webSearch.proxyLabel")}
+                  </Label>
+                  <div className="flex items-center gap-2">
+                    <Input
+                      id="ws-proxy"
+                      autoComplete="off"
+                      placeholder={t("webSearch.proxyPlaceholder")}
+                      value={proxyInput}
+                      disabled={!loaded || savingProxy}
+                      onChange={(e) => setProxyInput(e.target.value)}
+                    />
+                    <Button type="button" onClick={saveProxy} disabled={!loaded || savingProxy}>
+                      {t("save")}
+                    </Button>
+                  </div>
+                  <p className="text-muted-foreground text-xs">{t("webSearch.proxyHint")}</p>
+                </div>
+              )}
+
+              {webSearch && (
+                <div className="flex items-center justify-between gap-4 border-t pt-4">
+                  <p className="text-muted-foreground text-xs">{t("webSearch.testHint")}</p>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={runTest}
+                    disabled={!loaded || testing}
+                    className="shrink-0"
+                  >
+                    {testing ? t("webSearch.testRunning") : t("webSearch.testButton")}
+                  </Button>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </section>
+        <section aria-labelledby="settings-runtime">
+          <h2 id="settings-runtime">{t("groups.runtime")}</h2>
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-base">
+                <RadioTowerIcon className="size-4" />
+                {t("python.title")}
+              </CardTitle>
+              <CardDescription>{t.rich("python.desc", richTags)}</CardDescription>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-3">
+              <div className="flex items-center gap-2">
+                <Input
+                  className="font-mono text-sm"
+                  placeholder={t("python.placeholder")}
+                  value={pyInterp}
+                  disabled={!loaded || saving}
+                  onChange={(e) => setPyInterp(e.target.value)}
+                />
+                <Button variant="outline" onClick={detectPython} disabled={!loaded || saving}>
+                  {t("python.detect")}
+                </Button>
+                <Button onClick={savePython} disabled={!loaded || saving}>
+                  {t("save")}
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-base">
+                <CpuIcon className="size-4" />
+                {t("workers.title")}
+              </CardTitle>
+              <CardDescription>{t.rich("workers.desc", richTags)}</CardDescription>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-3">
+              <div className="flex items-center gap-2">
+                <Input
+                  type="number"
+                  min={1}
+                  className="w-32 font-mono text-sm"
+                  placeholder="3"
+                  value={workers}
+                  disabled={!loaded || savingWorkers}
+                  onChange={(e) => setWorkers(e.target.value)}
+                />
+                <Button onClick={saveWorkers} disabled={!loaded || savingWorkers}>
+                  {t("save")}
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-base">
+                <FlaskConicalIcon className="size-4" />
+                {t("experimental.title")}
+              </CardTitle>
+              <CardDescription>{t.rich("experimental.desc", richTags)}</CardDescription>
+            </CardHeader>
+            <CardContent className="flex items-center justify-between gap-4">
+              <Label htmlFor="noa-compaction" className="text-sm font-normal text-muted-foreground">
+                {t("experimental.noaLabel")}
+                {noaCompaction ? t("onSuffix") : t("offSuffix")}
+              </Label>
+              <Switch
+                id="noa-compaction"
+                checked={noaCompaction}
+                disabled={!loaded}
+                onCheckedChange={toggleNoaCompaction}
               />
-              <Button variant="outline" onClick={detectPython} disabled={!loaded || saving}>
-                {t("python.detect")}
-              </Button>
-              <Button onClick={savePython} disabled={!loaded || saving}>
-                {t("save")}
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="mb-4 break-inside-avoid md:mb-6">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <CpuIcon className="size-4" />
-              {t("workers.title")}
-            </CardTitle>
-            <CardDescription>{t.rich("workers.desc", richTags)}</CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-3">
-            <div className="flex items-center gap-2">
-              <Input
-                type="number"
-                min={1}
-                className="w-32 font-mono text-sm"
-                placeholder="3"
-                value={workers}
-                disabled={!loaded || savingWorkers}
-                onChange={(e) => setWorkers(e.target.value)}
-              />
-              <Button onClick={saveWorkers} disabled={!loaded || savingWorkers}>
-                {t("save")}
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="mb-4 break-inside-avoid md:mb-6">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <KeyboardIcon className="size-4" />
-              {t("sendKey.title")}
-            </CardTitle>
-            <CardDescription>{t.rich("sendKey.desc", richTags)}</CardDescription>
-          </CardHeader>
-          <CardContent className="flex items-center justify-between gap-4">
-            <Label htmlFor="chat-send-mode" className="text-sm font-normal text-muted-foreground">
-              {t("sendKey.label")}
-            </Label>
-            <Select value={sendMode} onValueChange={(v) => setChatSendMode(v as ChatSendMode)}>
-              <SelectTrigger id="chat-send-mode" className="w-72">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {sendModeOptions.map((option) => (
-                  <SelectItem key={option.value} value={option.value}>
-                    {option.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
+        </section>
       </div>
     </div>
   );

@@ -93,7 +93,9 @@ const GROUP_MESSAGE_KEY: Record<number, string> = { 1: "function", 2: "system" }
 
 export function NavMain({ items }: NavMainProps) {
   const t = useTranslations("nav");
-  const rawPath = usePathname();
+  const rawPath = usePathname()
+    .replace(/\/+$/, "")
+    .replace(/\/detail$/, "");
   // 路由段含中文，pathname 可能是百分号编码，解码后再与导航 url 比较，保证高亮命中。
   const path = (() => {
     try {
@@ -199,6 +201,7 @@ function InterceptPendingBadge() {
 }
 
 function NavLinkItem({ item, isActive, showIconFallback }: NavLinkItemProps) {
+  const { setOpenMobile } = useSidebar();
   const t = useTranslations("nav");
   const title = t(`item.${item.id}`);
   return (
@@ -207,6 +210,8 @@ function NavLinkItem({ item, isActive, showIconFallback }: NavLinkItemProps) {
         <Link
           prefetch={false}
           href={item.url}
+          onNavigate={() => setOpenMobile(false)}
+          aria-current={isActive ? "page" : undefined}
           target={item.newTab ? "_blank" : undefined}
           rel={item.newTab ? "noreferrer" : undefined}
         >
@@ -234,6 +239,7 @@ function NavLinkIcon({ item, title, showFallback }: NavLinkIconProps) {
 }
 
 function NavDropdownItem({ item, isActive, isSubItemActive }: NavDropdownItemProps) {
+  const { setOpenMobile } = useSidebar();
   const t = useTranslations("nav");
   const Icon = item.icon;
   const title = t(`item.${item.id}`);
@@ -259,6 +265,7 @@ function NavDropdownItem({ item, isActive, isSubItemActive }: NavDropdownItemPro
                   <Link
                     prefetch={false}
                     href={subItem.url}
+                    onNavigate={() => setOpenMobile(false)}
                     target={subItem.newTab ? "_blank" : undefined}
                     rel={subItem.newTab ? "noreferrer" : undefined}
                     aria-current={isSubItemActive(subItem.url) ? "page" : undefined}
@@ -278,6 +285,7 @@ function NavDropdownItem({ item, isActive, isSubItemActive }: NavDropdownItemPro
 }
 
 function NavCollapsibleItem({ item, isActive, defaultOpen, isSubItemActive }: NavCollapsibleItemProps) {
+  const { setOpenMobile } = useSidebar();
   const t = useTranslations("nav");
   const Icon = item.icon;
   const title = t(`item.${item.id}`);
@@ -310,6 +318,7 @@ function NavCollapsibleItem({ item, isActive, defaultOpen, isSubItemActive }: Na
                     <Link
                       prefetch={false}
                       href={subItem.url}
+                      onNavigate={() => setOpenMobile(false)}
                       target={subItem.newTab ? "_blank" : undefined}
                       rel={subItem.newTab ? "noreferrer" : undefined}
                     >

@@ -290,7 +290,7 @@ export default function NotifyPage() {
       </div>
 
       {meta && (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        <div className="delivery-summary grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           <StatTile
             label={t("stats.channels")}
             value={`${meta.stats.channels_on} / ${meta.stats.channels}`}

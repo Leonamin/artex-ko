@@ -124,7 +124,7 @@ export function SearchDialog() {
       const heading = tNav(headingKey);
       return (
         <React.Fragment key={headingKey}>
-          {index > 0 && <CommandSeparator />}
+          {index > 0 && <CommandSeparator aria-hidden="true" />}
           <CommandGroup heading={heading}>
             {groupItems.map((item) => (
               <CommandItem
@@ -148,20 +148,25 @@ export function SearchDialog() {
     <>
       <Button
         onClick={() => handleOpenChange(true)}
-        variant="link"
-        className="px-0! font-normal text-muted-foreground hover:no-underline"
+        variant="ghost"
+        aria-label={t("button")}
+        className="console-search"
       >
         <Search data-icon="inline-start" />
-        {t("button")}
-        <kbd className="inline-flex h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-medium text-[10px]">
+        <span className="hidden sm:inline">{t("button")}</span>
+        <kbd className="hidden sm:inline-flex h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-medium text-[10px]">
           <span className="text-xs">⌘</span>J
         </kbd>
       </Button>
-      <CommandDialog open={open} onOpenChange={handleOpenChange}>
+      <CommandDialog title={t("button")} description={t("placeholder")} open={open} onOpenChange={handleOpenChange}>
         <Command>
           <CommandInput placeholder={t("placeholder")} value={query} onValueChange={setQuery} />
           <CommandList>
-            <CommandEmpty>{t("empty")}</CommandEmpty>
+            <CommandEmpty>
+              <div role="option" tabIndex={-1} aria-selected={false} aria-disabled="true">
+                {t("empty")}
+              </div>
+            </CommandEmpty>
             {query ? renderGroups(searchItems) : renderGroups(recommendations)}
           </CommandList>
         </Command>

@@ -128,6 +128,7 @@ export default function LLMRecordsPage() {
 
   const [records, setRecords] = React.useState<LLMRecordItem[]>([]);
   const [total, setTotal] = React.useState(0);
+  const [listFailed, setListFailed] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
 
   // Recording on/off toggle (settings.llm_record; default off). When off the
@@ -138,6 +139,7 @@ export default function LLMRecordsPage() {
   // Inline detail panel (Burp-style split, not a dialog)
   const [selected, setSelected] = React.useState<LLMRecordItem | null>(null);
   const [detail, setDetail] = React.useState<LLMRecordDetail | null>(null);
+  const [detailFailed, setDetailFailed] = React.useState(false);
   const [detailLoading, setDetailLoading] = React.useState(false);
   // 정규화 뷰 / HTTP 원문 뷰. 원문은 provider 쪽 문제를 진단하는 유일한 근거다: 정규화 뷰는
   // 도구 schema 를 담지 않고, 응답에도 tool_use 블록이 없다.
@@ -206,6 +208,7 @@ export default function LLMRecordsPage() {
   React.useEffect(() => {
     let alive = true;
     setLoading(true);
+    setListFailed(false);
     api
       .llmRecords({
         model: model || undefined,
@@ -220,7 +223,10 @@ export default function LLMRecordsPage() {
         setTotal(r.total ?? 0);
       })
       .catch(() => {
-        /* 조회 실패는 무시한다 (finally 에서 로딩 상태 해제) */
+        if (!alive) return;
+        setListFailed(true);
+        setRecords([]);
+        setTotal(0);
       })
       .finally(() => alive && setLoading(false));
     api
@@ -263,6 +269,7 @@ export default function LLMRecordsPage() {
     }
     let alive = true;
     setDetailLoading(true);
+    setDetailFailed(false);
     setDetail(null);
     api
       .llmRecordDetail(selected.id)
@@ -270,7 +277,7 @@ export default function LLMRecordsPage() {
         if (alive) setDetail(d);
       })
       .catch(() => {
-        /* 상세 조회 실패는 무시한다 (finally 에서 로딩 상태 해제) */
+        if (alive) setDetailFailed(true);
       })
       .finally(() => {
         if (alive) setDetailLoading(false);
@@ -296,7 +303,7 @@ export default function LLMRecordsPage() {
       </div>
 
       {/* Toolbar */}
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="record-filters flex flex-wrap items-center gap-2">
         <div className="relative max-w-sm flex-1">
           <SearchIcon className="absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
@@ -308,7 +315,7 @@ export default function LLMRecordsPage() {
         </div>
         <Input placeholder="Model" className="h-8 w-48" value={model} onChange={(e) => setModel(e.target.value)} />
         <Select value={pickedTask} onValueChange={setPickedTask}>
-          <SelectTrigger size="sm" className="w-56">
+          <SelectTrigger aria-label={t("taskPlaceholder")} size="sm" className="w-56">
             <SelectValue placeholder={t("taskPlaceholder")} />
           </SelectTrigger>
           <SelectContent>
@@ -338,7 +345,7 @@ export default function LLMRecordsPage() {
           {t("deleteTaskConversations")}
         </Button>
         <Select value={String(size)} onValueChange={(v) => setSize(Number(v))}>
-          <SelectTrigger size="sm" className="w-28">
+          <SelectTrigger aria-label={tp("pageSize")} size="sm" className="w-28">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -380,6 +387,7 @@ export default function LLMRecordsPage() {
             size="icon"
             className="size-8"
             disabled={page <= 0}
+            aria-label={tp("prev")}
             onClick={() => setPage((p) => Math.max(0, p - 1))}
           >
             <ChevronLeftIcon />
@@ -392,6 +400,7 @@ export default function LLMRecordsPage() {
             size="icon"
             className="size-8"
             disabled={page + 1 >= totalPages}
+            aria-label={tp("next")}
             onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
           >
             <ChevronRightIcon />
@@ -400,10 +409,15 @@ export default function LLMRecordsPage() {
       </div>
 
       {/* History table + inline detail (Burp-style split) */}
-      <div className="flex h-[calc(100vh-13rem)] min-h-0 flex-col gap-3">
+      <div className="record-history flex h-[calc(100vh-13rem)] min-h-0 flex-col gap-3">
         <Card className="flex min-h-0 flex-1 flex-col overflow-hidden py-0">
-          <div className="min-h-0 flex-1 overflow-auto">
-            <Table>
+          <section
+            aria-label={t("title")}
+            // biome-ignore lint/a11y/noNoninteractiveTabindex: This independently scrolling area must accept keyboard focus.
+            tabIndex={0}
+            className="history-scroll min-h-0 flex-1 overflow-auto"
+          >
+            <Table className="history-table">
               <TableHeader className="sticky top-0 z-10 bg-card">
                 <TableRow>
                   <TableHead className="w-[130px]">{t("colTime")}</TableHead>
@@ -421,12 +435,21 @@ export default function LLMRecordsPage() {
                   <TableRow>
                     <TableCell colSpan={8} className="py-12 text-center">
                       <Loader2Icon className="mx-auto h-5 w-5 animate-spin text-muted-foreground" />
+                      <span role="status" className="sr-only">
+                        {t("loading")}
+                      </span>
                     </TableCell>
                   </TableRow>
                 ) : records.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={8} className="py-12 text-center text-sm text-muted-foreground">
-                      {t("empty")}
+                      {listFailed ? (
+                        <span role="alert" className="text-destructive">
+                          {t("loadFailed")}
+                        </span>
+                      ) : (
+                        t("empty")
+                      )}
                     </TableCell>
                   </TableRow>
                 ) : (
@@ -436,32 +459,34 @@ export default function LLMRecordsPage() {
                       className={cn("cursor-pointer", selected?.id === rec.id && "bg-accent hover:bg-accent")}
                       onClick={() => setSelected(rec)}
                     >
-                      <TableCell className="text-xs text-muted-foreground tabular-nums">{fmtTime(rec.ts)}</TableCell>
-                      <TableCell className="text-xs font-mono text-muted-foreground">
+                      <TableCell data-label={t("colTime")} className="text-xs text-muted-foreground tabular-nums">
+                        {fmtTime(rec.ts)}
+                      </TableCell>
+                      <TableCell data-label={t("colTask")} className="text-xs font-mono text-muted-foreground">
                         {rec.task_id ? `#${rec.task_id}` : "-"}
                       </TableCell>
-                      <TableCell>
+                      <TableCell data-label="Worker">
                         <Badge variant="outline" className="text-xs font-mono">
                           {rec.worker || "-"}
                         </Badge>
                       </TableCell>
-                      <TableCell>
+                      <TableCell data-label="Profile">
                         <span className="text-xs">{rec.profile_name || "-"}</span>
                       </TableCell>
-                      <TableCell>
+                      <TableCell data-label="Model">
                         <span className="text-xs font-mono">{rec.model || "-"}</span>
                       </TableCell>
-                      <TableCell>
+                      <TableCell data-label={t("colLatency")}>
                         <span className={cn("text-xs", rec.latency_ms > 30000 && "text-amber-500")}>
                           {fmtLatency(rec.latency_ms)}
                         </span>
                       </TableCell>
-                      <TableCell>
+                      <TableCell data-label="Tokens">
                         <span className="text-xs">
                           {fmtTokens(rec.input_tokens)} / {fmtTokens(rec.output_tokens)}
                         </span>
                       </TableCell>
-                      <TableCell>
+                      <TableCell data-label={t("colStatus")}>
                         {rec.status === "ok" ? (
                           <Badge variant="secondary" className="text-xs text-emerald-600">
                             OK
@@ -477,14 +502,14 @@ export default function LLMRecordsPage() {
                 )}
               </TableBody>
             </Table>
-          </div>
+          </section>
         </Card>
 
         {/* Inline detail panel */}
         {selected && (
-          <Card className="flex h-[42%] min-h-0 flex-col overflow-hidden py-0">
+          <Card className="history-detail flex h-[42%] min-h-0 flex-col overflow-hidden py-0">
             {/* Detail header */}
-            <div className="flex items-center gap-2 border-b px-3 py-2">
+            <div className="flex flex-wrap items-center gap-2 border-b px-3 py-2">
               <Badge variant="outline" className="text-xs font-mono">
                 #{selected.id}
               </Badge>
@@ -518,60 +543,89 @@ export default function LLMRecordsPage() {
                 variant={showRaw ? "secondary" : "ghost"}
                 size="sm"
                 className="ml-auto h-7 shrink-0 text-xs"
+                aria-pressed={showRaw}
                 disabled={!hasRaw}
                 title={hasRaw ? t("rawTooltipHas") : t("rawTooltipNone")}
                 onClick={() => setRawView((v) => !v)}
               >
                 {t("raw")}
               </Button>
-              <Button variant="ghost" size="icon" className="size-7 shrink-0" onClick={() => setSelected(null)}>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-7 shrink-0"
+                aria-label={t("closeDetail")}
+                onClick={() => setSelected(null)}
+              >
                 <XIcon />
               </Button>
             </div>
             {/* Request / Response split */}
-            <div className="grid min-h-0 flex-1 grid-cols-2 divide-x">
-              <div className="flex min-h-0 min-w-0 flex-col">
-                <div className="flex items-center gap-2 border-b py-0.5 pr-1.5 pl-3 text-[11px] font-medium text-muted-foreground">
-                  <span>Request{showRaw && ` · ${t("raw")}`}</span>
-                  <CopyButton text={reqText || ""} />
+            {detailFailed ? (
+              <p role="alert" className="p-5 text-sm text-destructive">
+                {t("detailFailed")}
+              </p>
+            ) : (
+              <div className="grid min-h-0 flex-1 grid-cols-2 divide-x">
+                <div className="flex min-h-0 min-w-0 flex-col">
+                  <div className="flex items-center gap-2 border-b py-0.5 pr-1.5 pl-3 text-[11px] font-medium text-muted-foreground">
+                    <span>
+                      {t("request")}
+                      {showRaw && ` · ${t("raw")}`}
+                    </span>
+                    <CopyButton text={reqText || ""} />
+                  </div>
+                  <section
+                    aria-label={t("request")}
+                    // biome-ignore lint/a11y/noNoninteractiveTabindex: This independently scrolling area must accept keyboard focus.
+                    tabIndex={0}
+                    className="history-scroll min-h-0 flex-1 overflow-auto"
+                  >
+                    {detailLoading ? (
+                      <div className="flex items-center gap-2 p-3 text-xs text-muted-foreground">
+                        <Loader2Icon className="size-3.5 animate-spin" />
+                        {t("loading")}
+                      </div>
+                    ) : (
+                      <pre className="p-3 font-mono text-xs break-all whitespace-pre-wrap">
+                        {reqText || t("emptyContent")}
+                      </pre>
+                    )}
+                  </section>
                 </div>
-                <div className="min-h-0 flex-1 overflow-auto">
-                  {detailLoading ? (
-                    <div className="flex items-center gap-2 p-3 text-xs text-muted-foreground">
-                      <Loader2Icon className="size-3.5 animate-spin" />
-                      {t("loading")}
-                    </div>
-                  ) : (
-                    <pre className="p-3 font-mono text-xs break-all whitespace-pre-wrap">
-                      {reqText || t("emptyContent")}
-                    </pre>
-                  )}
+                <div className="flex min-h-0 min-w-0 flex-col">
+                  <div className="flex items-center gap-2 border-b py-0.5 pr-1.5 pl-3 text-[11px] font-medium text-muted-foreground">
+                    <span>
+                      {t("response")}
+                      {showRaw && ` · ${t("raw")}(SSE)`}
+                    </span>
+                    <CopyButton text={respText || ""} />
+                  </div>
+                  <section
+                    aria-label={t("response")}
+                    // biome-ignore lint/a11y/noNoninteractiveTabindex: This independently scrolling area must accept keyboard focus.
+                    tabIndex={0}
+                    className="history-scroll min-h-0 flex-1 overflow-auto"
+                  >
+                    {detailLoading ? (
+                      <div className="flex items-center gap-2 p-3 text-xs text-muted-foreground">
+                        <Loader2Icon className="size-3.5 animate-spin" />
+                        {t("loading")}
+                      </div>
+                    ) : (
+                      <pre
+                        className={cn(
+                          "p-3 font-mono text-xs break-all whitespace-pre-wrap",
+                          selected.status !== "ok" && "text-red-600 dark:text-red-400",
+                        )}
+                      >
+                        {respText || t("emptyContent")}
+                      </pre>
+                    )}
+                  </section>
                 </div>
               </div>
-              <div className="flex min-h-0 min-w-0 flex-col">
-                <div className="flex items-center gap-2 border-b py-0.5 pr-1.5 pl-3 text-[11px] font-medium text-muted-foreground">
-                  <span>Response{showRaw && ` · ${t("raw")}(SSE)`}</span>
-                  <CopyButton text={respText || ""} />
-                </div>
-                <div className="min-h-0 flex-1 overflow-auto">
-                  {detailLoading ? (
-                    <div className="flex items-center gap-2 p-3 text-xs text-muted-foreground">
-                      <Loader2Icon className="size-3.5 animate-spin" />
-                      {t("loading")}
-                    </div>
-                  ) : (
-                    <pre
-                      className={cn(
-                        "p-3 font-mono text-xs break-all whitespace-pre-wrap",
-                        selected.status !== "ok" && "text-red-600 dark:text-red-400",
-                      )}
-                    >
-                      {respText || t("emptyContent")}
-                    </pre>
-                  )}
-                </div>
-              </div>
-            </div>
+            )}
           </Card>
         )}
       </div>

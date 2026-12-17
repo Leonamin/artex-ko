@@ -1,9 +1,9 @@
 {
   "auth": {
     "login": {
-      "agree": "<terms>《사용 시 유의사항》</terms>을 읽고 동의합니다",
+      "agree": "<terms>사용 시 유의사항</terms>을 읽고 동의합니다",
       "checking": "로그인 상태를 확인하는 중입니다…",
-      "errorAgree": "먼저 《사용 시 유의사항》을 읽고 동의해 주세요",
+      "errorAgree": "먼저 사용 시 유의사항을 읽고 동의해 주세요",
       "errorBackend": "백엔드 서비스에 연결할 수 없습니다",
       "errorCredential": "사용자 이름 또는 비밀번호가 올바르지 않습니다",
       "password": "비밀번호",
@@ -12,12 +12,13 @@
       "submitting": "로그인 중…",
       "title": "로그인",
       "username": "사용자 이름",
-      "welcome": "다시 오신 것을 환영합니다. 비밀번호를 입력하면 ARTEX 를 계속 사용할 수 있습니다."
+      "welcome": "관리자 비밀번호를 입력해 주세요."
     },
     "setup": {
+      "checking": "초기 설정 상태를 확인하는 중입니다…",
       "confirmPassword": "비밀번호 확인",
       "confirmPlaceholder": "비밀번호를 다시 입력해 주세요",
-      "desc": "ARTEX 를 처음 사용합니다. 계정에 로그인 비밀번호를 설정해 주세요(8자 이상).",
+      "desc": "관리자 비밀번호를 8자 이상, 72바이트 이내로 설정해 주세요.",
       "errorBackend": "백엔드 서비스에 연결할 수 없습니다",
       "errorInit": "초기화에 실패했습니다",
       "errorMismatch": "두 번 입력한 비밀번호가 일치하지 않습니다",
@@ -29,8 +30,12 @@
       "title": "비밀번호 초기화",
       "setupToken": "설정 토큰",
       "setupTokenPlaceholder": "서버 콘솔 로그의 [auth] 줄에 출력된 32자 토큰",
-      "setupTokenHelp": "외부에서 관리자 계정을 먼저 차지하지 못하도록, 서버를 띄운 터미널(Docker 는 docker compose logs artex)에만 출력되는 설정 토큰을 입력해야 합니다.",
-      "errorTokenEmpty": "설정 토큰을 입력해 주세요"
+      "setupTokenHelp": "서버를 시작한 터미널에서 설정 토큰을 확인하세요. Docker를 사용한다면 docker compose logs artex에서 확인할 수 있습니다.",
+      "errorTokenEmpty": "설정 토큰을 입력해 주세요",
+      "unavailableTitle": "초기화 상태를 확인할 수 없습니다",
+      "unavailableDesc": "기존 비밀번호를 보호하기 위해 초기 설정을 잠시 중단했습니다. 잠시 후 다시 시도해 주세요.",
+      "retry": "다시 시도",
+      "errorTooLong": "비밀번호는 72바이트를 넘을 수 없습니다."
     },
     "terms": {
       "a1Body": "본 소프트웨어(ARTEX)는 GNU Affero General Public License v3.0(AGPL-3.0)에 따라 배포되는 오픈소스 프로그램입니다. 귀하는 이 라이선스에 따라 본 소프트웨어를 자유롭게 사용·복제·수정·배포할 수 있습니다. 다만 모든 2차적 저작물(네트워크를 통해 제3자에게 제공하는 온라인 서비스를 포함합니다)도 동일하게 AGPL-3.0 으로 공개하고 이용자에게 그에 해당하는 완전한 소스 코드를 공개해야 합니다. AGPL-3.0 의 전체 조항은 함께 배포되는 LICENSE 파일을 따릅니다.",
@@ -145,11 +150,39 @@
     "verOld": "구버전",
     "viewTasks": "작업 보기"
   },
+  "appearance": {
+    "title": "화면 설정",
+    "palette": "색상 테마",
+    "fonts": "글꼴",
+    "mode": "화면 모드",
+    "light": "밝게",
+    "dark": "어둡게",
+    "system": "시스템",
+    "page": "본문 너비",
+    "centered": "가운데",
+    "wide": "전체 너비",
+    "bar": "상단 메뉴",
+    "sticky": "고정",
+    "scroll": "함께 스크롤",
+    "side": "사이드바",
+    "inset": "안쪽",
+    "sidebar": "기본",
+    "floating": "플로팅",
+    "collapse": "접은 상태",
+    "icon": "아이콘",
+    "offcanvas": "숨기기",
+    "restore": "기본값 복원",
+    "changeTheme": "화면 모드 전환 · 현재 {mode}"
+  },
   "header": {
+    "navigation": "메뉴",
+    "navigationHint": "이동할 화면을 선택하세요.",
+    "sidebar": "사이드바 전환",
     "updateBadge": "새 버전 {latest}",
     "updateBadgeShort": "새 버전",
     "updateTitle": "새 버전 {latest} 발견. 클릭하면 업데이트로 이동합니다.",
-    "version": "버전 · {version}"
+    "version": "버전 · {version}",
+    "closeMenu": "메뉴 닫기"
   },
   "nav": {
     "group": {
@@ -188,7 +221,7 @@
   "search": {
     "button": "검색",
     "empty": "검색 결과가 없습니다.",
-    "placeholder": "대시보드, 사용자 등 검색…"
+    "placeholder": "메뉴 이름 검색"
   },
   "status": {
     "audit": {
@@ -264,6 +297,8 @@
       "title": "침투 테스트 보고서 (Markdown)",
       "copy": "복사",
       "loading": "불러오는 중…",
+      "loadError": "보고서를 불러오지 못했습니다. 다시 시도해 주세요.",
+      "retry": "다시 시도",
       "empty": "보고서가 없습니다",
       "copySuccess": "Markdown 을 복사했습니다",
       "copyError": "복사에 실패했습니다. 텍스트를 직접 선택해 복사하세요"
@@ -628,7 +663,7 @@
       "heartbeat": {
         "title": "하트비트",
         "engineState": "엔진 상태",
-        "runningWorker": "실행 중 Worker",
+        "runningWorker": "실행 중 워커",
         "lastActivity": "최근 활동",
         "goals": "목표 {met}/{total}",
         "completedAt": "완료 시각"
@@ -996,7 +1031,8 @@
       "noNote": "(메모 없음)",
       "empty": "(비어 있음)",
       "compareCurrent": "현재 버전과 비교",
-      "loadToEditor": "편집기에 불러오기"
+      "loadToEditor": "편집기에 불러오기",
+      "view": "버전 {version} 보기"
     },
     "diff": {
       "title": "버전 비교: v{from} → v{to} (현재)",
@@ -1262,12 +1298,19 @@
       "loading": "불러오는 중…"
     }
   },
+  "accessibility": {
+    "allRows": "이 페이지의 모든 행 선택",
+    "row": "{id}번 항목 선택",
+    "action": "규칙 동작",
+    "type": "규칙 유형"
+  },
   "pagination": {
     "perPage": "건/페이지",
     "range": "{from}–{to} / 총 {total}건",
     "empty": "총 0건",
     "prev": "이전 페이지",
-    "next": "다음 페이지"
+    "next": "다음 페이지",
+    "pageSize": "페이지당 표시 건수"
   },
   "findings": {
     "title": "취약점",
@@ -1308,7 +1351,8 @@
     },
     "sort": {
       "severity": "심각도순",
-      "time": "시간순"
+      "time": "시간순",
+      "label": "정렬 기준"
     },
     "selectedCount": "{count}건 선택됨",
     "export": "내보내기",
@@ -1401,7 +1445,9 @@
       "detailReport": "상세 보고서",
       "reportCopied": "상세 보고서를 복사했습니다",
       "reportLoadFailed": "보고서 로드 실패.",
-      "reportEmpty": "상세 보고서가 없습니다."
+      "reportEmpty": "상세 보고서가 없습니다.",
+      "expand": "{name} 요약 보기",
+      "collapse": "{name} 요약 접기"
     },
     "assetTree": {
       "kind": {
@@ -1649,7 +1695,10 @@
       "colType": "유형",
       "colPattern": "패턴",
       "colAction": "처리",
-      "colEnabled": "활성화"
+      "colEnabled": "활성화",
+      "enabled": "{name} 규칙 사용",
+      "edit": "{name} 규칙 편집",
+      "delete": "{name} 규칙 삭제"
     },
     "target": {
       "tool_name": "도구 이름",
@@ -1876,12 +1925,21 @@
     "descLabel": "설명",
     "descPlaceholder": "이 에이전트가 무엇을 하는지 한 문장으로 설명합니다",
     "create": "만들기",
-    "editorDescFallback": "프롬프트·설정·노출 자원·도구 연결"
+    "editorDescFallback": "프롬프트·설정·노출 자원·도구 연결",
+    "back": "에이전트 목록으로 돌아가기"
   },
   "logsPage": {
+    "info": "정보",
+    "warn": "경고",
+    "error": "오류",
+    "time": "시각",
+    "level": "수준",
+    "source": "출처",
+    "content": "내용",
+    "noMatch": "검색 조건에 맞는 로그가 없습니다.",
     "title": "시스템 로그",
-    "subtitle": "백엔드 실시간 로그 스트림 (planner / worker / 데이터베이스 / 트래픽 …)",
-    "filterPlaceholder": "필터 (텍스트 / tag)…",
+    "subtitle": "서버에서 발생한 이벤트를 실시간으로 표시합니다.",
+    "filterPlaceholder": "내용 또는 출처 검색",
     "all": "전체",
     "paused": "일시정지됨",
     "pause": "일시정지",
@@ -2150,7 +2208,11 @@
     "detailTitle": "도구 실행 상세",
     "inputLabel": "입력 Input",
     "outputLabel": "출력 Output",
-    "emptyOutput": "(비어 있음)"
+    "emptyOutput": "(비어 있음)",
+    "loadFailed": "실행 기록을 불러오지 못했습니다.",
+    "statsFailed": "통계를 불러오지 못했습니다.",
+    "loading": "실행 기록을 불러오는 중입니다.",
+    "statsLoading": "통계를 불러오는 중입니다."
   },
   "workspace": {
     "crumbRoot": "작업 공간",
@@ -2214,7 +2276,12 @@
     "deleteDesc": "이 작업의 모든 LLM 호출 기록(요청·응답 원문 포함)을 영구히 삭제합니다. 이 작업은 되돌릴 수 없습니다.",
     "cancel": "취소",
     "deleting": "삭제 중…",
-    "confirmDelete": "삭제"
+    "confirmDelete": "삭제",
+    "loadFailed": "LLM 기록을 불러오지 못했습니다.",
+    "detailFailed": "상세 기록을 불러오지 못했습니다.",
+    "closeDetail": "상세 기록 닫기",
+    "request": "요청",
+    "response": "응답"
   },
   "assetSync": {
     "title": "자산 동기화",
@@ -2412,7 +2479,7 @@
       "findings": "취약점",
       "findingsSub": "심각/높음/중간/낮음",
       "findingsTitle": "심각 / 높음 / 중간 / 낮음",
-      "runningWorker": "실행 중 Worker",
+      "runningWorker": "실행 중 워커",
       "created": "생성 시각",
       "duration": "실행 시간",
       "actions": "동작"
@@ -2814,7 +2881,7 @@
   "chat": {
     "live": "실시간",
     "custom": "사용자 지정",
-    "emptyStart": "「{agent}」와(과) 대화를 시작하세요",
+    "emptyStart": "{agent} · 새 대화",
     "turnsTooltip": "에이전트 반복 횟수(모델 호출 횟수)",
     "turnsCount": "{turns}회",
     "loadEarlierHint": "위로 스크롤하면 이전 메시지를 불러옵니다…",
@@ -3067,8 +3134,16 @@
     }
   },
   "settingsPage": {
+    "groups": {
+      "general": "버전과 입력 방식",
+      "privacy": "기록과 보호",
+      "connection": "연결 설정",
+      "runtime": "실행 환경"
+    },
+    "unavailable": "시스템 설정을 불러오지 못했습니다. 새로고침 후 다시 확인해 주세요.",
+    "checking": "시스템 설정을 불러오는 중입니다.",
     "title": "시스템 설정",
-    "subtitle": "전역 런타임 스위치",
+    "subtitle": "시스템 전체에 적용되는 설정과 이 브라우저의 입력 방식을 관리합니다.",
     "save": "저장",
     "configured": "설정됨",
     "onSuffix": " · 켜짐",
