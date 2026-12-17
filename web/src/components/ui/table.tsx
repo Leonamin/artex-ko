@@ -5,10 +5,25 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 
 function Table({ className, ...props }: React.ComponentProps<"table">) {
+  const scroller = React.useRef<HTMLDivElement>(null)
+  const [overflow, setOverflow] = React.useState(false)
+  React.useEffect(() => {
+    const el = scroller.current
+    if (!el) return
+    const measure = () => setOverflow(el.scrollWidth > el.clientWidth + 1)
+    const observer = new ResizeObserver(measure)
+    observer.observe(el)
+    if (el.firstElementChild) observer.observe(el.firstElementChild)
+    return () => observer.disconnect()
+  }, [])
+
   return (
     <div
+      ref={scroller}
       data-slot="table-container"
+      data-scrollable={overflow || undefined}
       className="relative w-full overflow-x-auto"
+      tabIndex={overflow ? 0 : undefined}
     >
       <table
         data-slot="table"

@@ -226,7 +226,7 @@ function AssetCard({
               onPage(0);
             }}
           >
-            <SelectTrigger size="sm" className="w-24">
+            <SelectTrigger aria-label={tp("pageSize")} size="sm" className="w-24">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

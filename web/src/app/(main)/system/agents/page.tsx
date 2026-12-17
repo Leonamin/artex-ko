@@ -86,9 +86,10 @@ function AgentGridCard({ agent, onOpen, onDeleted }: { agent: Agent; onOpen: () 
         <AlertDialog>
           <AlertDialogTrigger asChild>
             <Button
+              aria-label={t("deleteTitle", { name: agent.name })}
               variant="ghost"
               size="icon-sm"
-              className="text-muted-foreground hover:text-destructive absolute top-2 right-2 opacity-0 transition-opacity group-hover:opacity-100"
+              className="text-muted-foreground hover:text-destructive absolute top-2 right-2 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
             >
               <Trash2Icon className="size-3.5" />
             </Button>
@@ -223,7 +224,7 @@ export default function AgentsPage() {
         />
       </div>
 
-      <Card>
+      <Card className="catalog-panel">
         <CardHeader>
           <CardTitle>{t("listTitle")}</CardTitle>
           <CardDescription>{t("countTotal", { count: agents.length })}</CardDescription>
@@ -232,7 +233,7 @@ export default function AgentsPage() {
           {agents.length === 0 ? (
             <p className="text-muted-foreground py-6 text-center text-sm">{t("empty")}</p>
           ) : (
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="catalog-grid grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {agents.map((a) => (
                 <AgentGridCard key={a.key} agent={a} onOpen={() => setEditKey(a.key)} onDeleted={reload} />
               ))}

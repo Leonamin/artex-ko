@@ -1,0 +1,246 @@
+/* Library shelf and content, including the empty shelf. */
+.library-layout > div:first-child {
+  background: var(--card);
+  gap: 6px;
+}
+.library-layout [role="treeitem"] {
+  border-radius: 6px;
+  padding-block: 7px;
+}
+.library-layout > div:last-child {
+  min-width: 0;
+  padding: clamp(16px, 2vw, 30px);
+}
+[data-view="skills"] > div > div:first-child {
+  background: var(--card);
+  padding-block: 16px;
+}
+@media (max-width: 900px) {
+  .library-layout {
+    flex-direction: column;
+    overflow: visible;
+  }
+  .library-layout > div:first-child {
+    width: 100%;
+    border: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .library-layout > div:first-child > div:first-child {
+    flex-direction: row;
+    padding: 12px;
+  }
+  .library-layout > div:first-child > div:first-child > :where(button) {
+    flex: 1;
+    width: auto;
+    padding-inline: 7px;
+  }
+  .library-layout [data-slot="scroll-area-viewport"] {
+    max-height: 200px;
+  }
+  .library-layout > div:last-child {
+    overflow: visible;
+  }
+  [data-view="skills"] > div > div:first-child {
+    flex-wrap: wrap;
+  }
+}
+
+/* Library and settings directories */
+.catalog-panel[data-slot="card"] {
+  container: catalog / inline-size;
+  padding: 0;
+  gap: 12px;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+}
+.catalog-panel :is([data-slot="card-header"], [data-slot="card-content"]) {
+  padding-inline: 0;
+}
+.catalog-panel [data-slot="card-header"] {
+  padding-block: 6px;
+  align-items: center;
+}
+[data-view="agents"] .catalog-panel [data-slot="card-header"] {
+  display: flex;
+  gap: 10px;
+}
+[data-view="agents"] .catalog-panel [data-slot="card-description"] {
+  padding: 1px 8px;
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+  border-radius: 12px;
+  font-size: 12px;
+}
+.catalog-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(305px, 100%), 1fr));
+  gap: 14px;
+}
+.catalog-grid > :is(button, div) {
+  background: var(--card);
+  border-radius: calc(var(--radius) + 4px);
+  padding: 18px;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  box-shadow: 0 2px 4px rgb(14 50 61 / 3%);
+}
+.catalog-grid > div > button.text-left {
+  min-width: 0;
+  flex: 1;
+}
+.catalog-grid > div > button.text-left > div:first-child > svg:first-child {
+  flex: none;
+  color: var(--primary);
+  width: 30px;
+  height: 30px;
+  padding: 6px;
+  border-radius: var(--radius);
+  background: var(--accent);
+}
+.catalog-grid button.text-left > div:last-child:not(:first-child) {
+  margin-top: auto;
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+  width: 100%;
+}
+.catalog-grid button.text-left > div:first-child {
+  padding-bottom: 4px;
+}
+.catalog-grid button.text-left > div.text-muted-foreground {
+  line-height: 1.6;
+}
+.catalog-grid button.text-left > div:last-child [data-slot="badge"] {
+  background: var(--muted);
+  font-size: 11px;
+  border-color: transparent;
+}
+@container catalog (max-width: 480px) {
+  .catalog-grid {
+    gap: 10px;
+  }
+  .catalog-grid > :is(button, div) {
+    padding: 14px;
+  }
+}
+[data-view="mcp"] > div > .grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(326px, 100%), 1fr));
+}
+[data-view="mcp"] > div > .grid > button {
+  flex-direction: row;
+  min-height: 64px;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  background: transparent;
+}
+[data-view="mcp"] > div > .grid > button > svg {
+  width: 18px;
+  height: 18px;
+}
+[data-view="mcp"] [data-slot="card-header"] {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 14px;
+}
+[data-view="mcp"] [data-slot="card-content"] label {
+  padding-block: 4px;
+  font-size: 13px;
+}
+[data-view="llm"] [data-slot="tabs-content"] > .grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
+}
+[data-view="llm"] [data-slot="tabs-content"] > .grid [data-slot="card-content"] {
+  gap: 14px;
+  padding-inline: 18px;
+}
+[data-view="llm"] [data-slot="card-content"] > .mt-1:last-child {
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+[data-view="llm"] [data-slot="card-content"] > .flex > svg {
+  margin-top: 3px;
+  flex: none;
+}
+[data-view="asset-intercept"] > div {
+  padding: 0;
+}
+:is([data-view="intercept"], [data-view="asset-intercept"]) > div > div:first-child > svg {
+  align-self: flex-start;
+  margin-top: 4px;
+  color: var(--primary);
+}
+[data-view="workspace"] > div > div:first-child > div:first-child {
+  gap: 6px;
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+}
+[data-view="workspace"] > div > div:first-child > div:first-child > svg {
+  color: var(--primary);
+  height: 20px;
+  width: 20px;
+}
+[data-view="workspace"] [data-slot="card"] {
+  padding-block: 0;
+}
+[data-view="workspace"] :is(td, th):first-child {
+  padding-left: 16px;
+}
+[data-view="workspace"] :is(td, th):last-child {
+  padding-right: 16px;
+}
+[data-view="workspace"] td {
+  padding-block: 14px;
+}
+[data-view="workspace"] tbody tr:nth-child(even) {
+  background: color-mix(in srgb, var(--muted) 38%, var(--card));
+}
+[data-view="chat"] > div {
+  height: 100%;
+  min-height: min(620px, 100svh - 56px);
+}
+[data-view="chat"] > div > .grid > div {
+  border-radius: calc(var(--radius) + 4px);
+}
+[data-view="chat"] > div > .grid > div:first-child > div:first-child {
+  background: color-mix(in srgb, var(--secondary) 40%, var(--card));
+  padding: 12px;
+}
+[data-view="chat"] > div > .grid > div:last-child > .text-center {
+  gap: 14px;
+}
+[data-view="chat"] > div > .grid > div:last-child > .text-center > div:last-child {
+  font-size: 16px;
+  font-weight: 620;
+}
+@container detail (max-width: 620px) {
+  .detail-layout [data-slot="card-title"]:has(> span.text-muted-foreground.text-xs) {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+  .detail-layout [data-slot="card-title"] > span.text-muted-foreground.text-xs {
+    flex-basis: 100%;
+    line-height: 1.6;
+  }
+}
+@media (max-width: 600px) {
+  [data-view="sync"] [data-slot="card-content"] > .justify-between {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  [data-view="tools"] > div > div:first-child > .relative {
+    width: 100%;
+  }
+  [data-view="workspace"] > div > div:first-child > div:first-child {
+    font-size: 15px;
+  }
+  [data-view="chat"] > div {
+    padding: 10px;
+  }
+}
+@media (max-height: 620px) and (max-width: 767px) {
+  [data-view="chat"] > div {
+    min-height: 590px;
+  }
+}

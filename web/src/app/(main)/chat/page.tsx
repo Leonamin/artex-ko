@@ -317,7 +317,7 @@ function LLMProfileRow({
   return (
     <div className="flex min-w-0 shrink-0 items-center gap-1 px-1 pt-0.5 pb-1">
       <ZapIcon className="text-muted-foreground/50 size-3 shrink-0" />
-      <span className="truncate text-muted-foreground/70 text-xs" title={label}>
+      <span className="truncate text-muted-foreground text-xs" title={label}>
         {label}
       </span>
       <Popover open={open} onOpenChange={disabled ? undefined : setOpen}>
@@ -439,7 +439,7 @@ function DraftChat({
 
   const agentPicker = (
     <Select value={agentKey} onValueChange={setAgentKey}>
-      <SelectTrigger className="w-full sm:w-40">
+      <SelectTrigger aria-label={t("agentPicker.placeholder")} className="w-full sm:w-40">
         <SelectValue placeholder={t("agentPicker.placeholder")} />
       </SelectTrigger>
       <SelectContent>
@@ -989,7 +989,7 @@ const ConversationItem = React.memo(function ConversationItem({
                 minute: "2-digit",
               })}
             </span>
-            <span className="shrink-0 opacity-60">#{conv.id}</span>
+            <span className="shrink-0">#{conv.id}</span>
           </div>
         </button>
       )}

@@ -5,7 +5,16 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 
-import { ArchiveIcon, ArrowLeftIcon, BrainIcon, CheckIcon, CircleAlertIcon, PauseIcon, PlayIcon } from "lucide-react";
+import {
+  ArchiveIcon,
+  ArrowLeftIcon,
+  BrainIcon,
+  CheckIcon,
+  CircleAlertIcon,
+  FileSearchIcon,
+  PauseIcon,
+  PlayIcon,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
@@ -305,11 +314,17 @@ function TaskDetailInner() {
 
   if (!task) {
     return (
-      <div className="flex flex-1 flex-col items-center justify-center gap-3 p-10 text-center">
-        <p className="text-muted-foreground">{loaded ? t("header.notFound", { id }) : t("header.loading")}</p>
+      <div
+        data-unavailable={loaded ? "missing" : "loading"}
+        className="flex flex-1 flex-col items-center justify-center gap-3 p-10 text-center"
+      >
+        {loaded && <FileSearchIcon aria-hidden="true" className="size-10 text-primary" />}
+        <p role="status" className="text-muted-foreground">
+          {loaded ? t("header.notFound", { id }) : t("header.loading")}
+        </p>
         {loaded && (
           <Button asChild variant="outline">
-            <Link href="/function/tasks">
+            <Link href="/function/tasks" aria-label={t("header.backToList")}>
               <ArrowLeftIcon /> {t("header.backToList")}
             </Link>
           </Button>
@@ -351,13 +366,13 @@ function TaskDetailInner() {
   );
 
   return (
-    <Tabs value={tab} onValueChange={setTab} className="flex flex-1 flex-col gap-0">
+    <Tabs value={tab} onValueChange={setTab} className="detail-layout flex flex-1 flex-col gap-0">
       {/* Top fixed area */}
-      <header className="sticky top-0 z-10 flex flex-col gap-2 border-b bg-background/95 px-4 py-2.5 backdrop-blur lg:px-6">
+      <header className="detail-top sticky top-0 z-10 flex flex-col gap-2 border-b bg-background/95 px-4 py-2.5 backdrop-blur lg:px-6">
         <div className="flex items-center gap-2">
           <SidebarTrigger className="-ml-1" />
           <Button asChild variant="ghost" size="icon" className="size-7">
-            <Link href="/function/tasks">
+            <Link href="/function/tasks" aria-label={t("header.backToList")}>
               <ArrowLeftIcon />
             </Link>
           </Button>
@@ -399,8 +414,8 @@ function TaskDetailInner() {
         </div>
         <p className="truncate text-xs text-muted-foreground">{task.goal}</p>
         {/* Tabs */}
-        <div className="no-scrollbar min-w-0 overflow-x-auto">
-          <TabsList variant="default" className="min-w-max">
+        <div className="detail-sections min-w-0">
+          <TabsList variant="line" className="list-views">
             {TAB_VALUES.map((value) => (
               <TabsTrigger key={value} value={value}>
                 {t(`tabs.${value}`)}

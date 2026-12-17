@@ -35,6 +35,7 @@ import {
   PlusIcon,
   SaveIcon,
   SearchIcon,
+  SearchXIcon,
   SlidersHorizontalIcon,
   StarIcon,
   TagsIcon,
@@ -302,6 +303,7 @@ function compareTasks(left: Task, right: Task, field: TaskSortField, direction: 
 
 export default function TasksPage() {
   const t = useTranslations("tasksPage");
+  const nav = useTranslations("nav.item");
   const ts = useTranslations("status");
   const [activeTab, setActiveTab] = React.useState("current");
   const [tasks, setTasks] = React.useState<Task[]>([]);
@@ -792,18 +794,22 @@ export default function TasksPage() {
 
   return (
     <Tabs value={activeTab} onValueChange={setActiveTab} className="gap-4">
-      <TabsList className="mx-4 lg:mx-6">
-        <TabsTrigger value="current">{t("tab.current")}</TabsTrigger>
-        <TabsTrigger value="archived">{t("tab.archived")}</TabsTrigger>
-      </TabsList>
+      <div className="register-heading">
+        <h1>{nav("tasks")}</h1>
+        <TabsList className="list-views" variant="line">
+          <TabsTrigger value="current">{t("tab.current")}</TabsTrigger>
+          <TabsTrigger value="archived">{t("tab.archived")}</TabsTrigger>
+        </TabsList>
+      </div>
       <TabsContent value="current">
-        <Card>
-          <CardContent className="flex flex-col gap-4 px-0 pt-6">
-            <div className="flex flex-wrap items-center gap-2 px-4 lg:px-6">
+        <Card className="task-register">
+          <CardContent className="flex flex-col gap-4 px-0">
+            <div className="list-toolbar flex flex-wrap items-center gap-2 px-4">
               <div className="relative w-full sm:max-w-xs">
                 <SearchIcon className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2" />
                 <Input
                   placeholder={t("filter.searchPlaceholder")}
+                  aria-label={t("filter.searchPlaceholder")}
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   className="pl-8"
@@ -820,7 +826,7 @@ export default function TasksPage() {
                 )}
               </div>
               <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v as TaskStatus | "all")}>
-                <SelectTrigger className="w-36">
+                <SelectTrigger aria-label={t("filter.statusPlaceholder")} className="w-36">
                   <SelectValue placeholder={t("filter.statusPlaceholder")} />
                 </SelectTrigger>
                 <SelectContent>
@@ -835,7 +841,7 @@ export default function TasksPage() {
                 </SelectContent>
               </Select>
               <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-                <SelectTrigger className="w-40">
+                <SelectTrigger aria-label={t("filter.categoryPlaceholder")} className="w-40">
                   <SelectValue placeholder={t("filter.categoryPlaceholder")} />
                 </SelectTrigger>
                 <SelectContent>
@@ -925,16 +931,15 @@ export default function TasksPage() {
               />
             </div>
 
-            {tasks.length === 0 ? (
-              <div className="text-muted-foreground mx-4 flex items-center justify-center rounded-lg border border-dashed py-20 text-sm lg:mx-6">
-                {t("empty.noTasks")}
-              </div>
-            ) : filtered.length === 0 ? (
-              <div className="text-muted-foreground mx-4 flex items-center justify-center rounded-lg border border-dashed py-20 text-sm lg:mx-6">
-                {t("empty.noMatch")}
-              </div>
+            {tasks.length === 0 || filtered.length === 0 ? (
+              <Empty className="register-empty" role="status">
+                <EmptyHeader>
+                  <SearchXIcon aria-hidden="true" />
+                  <EmptyTitle>{tasks.length === 0 ? t("empty.noTasks") : t("empty.noMatch")}</EmptyTitle>
+                </EmptyHeader>
+              </Empty>
             ) : (
-              <Table className="**:data-[slot='table-cell']:px-4 **:data-[slot='table-head']:px-4">
+              <Table className="register-table">
                 <TableHeader className="[&_tr]:border-t">
                   <TableRow>
                     <TableHead className="w-10">
@@ -952,9 +957,9 @@ export default function TasksPage() {
                       className="font-mono"
                       onSort={sortTasksBy}
                     />
-                    <TableHead>{t("table.name")}</TableHead>
-                    <TableHead>{t("table.description")}</TableHead>
-                    <TableHead>{t("table.target")}</TableHead>
+                    <TableHead>
+                      {t("table.name")} · {t("table.description")}
+                    </TableHead>
                     <SortableTaskHead
                       field="status"
                       label={t("table.status")}
@@ -985,9 +990,7 @@ export default function TasksPage() {
                       onSort={sortTasksBy}
                     />
                     <TableHead className="text-right">Token</TableHead>
-                    <TableHead className="sticky right-0 z-10 bg-card text-right shadow-[-1px_0_0_0_hsl(var(--border))]">
-                      {t("table.actions")}
-                    </TableHead>
+                    <TableHead className="text-right">{t("table.actions")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -1194,46 +1197,44 @@ const TaskRow = React.memo(function TaskRow({
   const t = useTranslations("tasksPage");
   return (
     <TableRow className="group border-border/60" data-state={selected ? "selected" : undefined}>
-      <TableCell>
+      <TableCell className="register-check">
         <Checkbox
           checked={selected}
           onCheckedChange={(checked) => onSelectedChange(task.id, checked === true)}
           aria-label={t("row.selectAria", { id: task.id })}
         />
       </TableCell>
-      <TableCell>
+      <TableCell className="register-id">
         <code className="bg-muted rounded px-1.5 py-0.5 font-mono text-xs">{task.id}</code>
       </TableCell>
-      <TableCell className="font-medium">
+      <TableCell className="register-title">
         <div className="flex max-w-xs items-center gap-2">
           <TaskNameEditor task={task} onRename={onRename} />
           {task.active && <StarIcon className="size-4 shrink-0 fill-amber-400 text-amber-400" />}
           {taskIsPinned(task) && <PinIcon className="text-primary size-4 shrink-0" aria-label={t("row.pinnedBadge")} />}
         </div>
+        {task.name?.trim() && task.description && task.name !== task.description && (
+          <span className="register-description" title={task.description}>
+            {task.description}
+          </span>
+        )}
+        {task.goal && (
+          <span className="register-goal" title={task.goal}>
+            {t("table.target")} · {task.goal}
+          </span>
+        )}
       </TableCell>
-      <TableCell className="text-muted-foreground max-w-40">
-        <Link
-          href={`/function/tasks/detail?id=${encodeURIComponent(task.id)}`}
-          className="block truncate rounded-sm hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          title={task.description}
-        >
-          {task.description}
-        </Link>
-      </TableCell>
-      <TableCell className="text-muted-foreground max-w-40 truncate" title={task.goal}>
-        {task.goal}
-      </TableCell>
-      <TableCell>
+      <TableCell className="register-status">
         <StatusBadge domain="task" value={task.status} dot />
       </TableCell>
-      <TableCell className="text-muted-foreground text-center text-xs tabular-nums">
+      <TableCell data-label={t("table.goalProgress")} className="register-progress text-center tabular-nums">
         {typeof task.goals_total === "number" && task.goals_total > 0 ? (
           `${task.goals_met}/${task.goals_total}`
         ) : (
           <span className="text-muted-foreground">—</span>
         )}
       </TableCell>
-      <TableCell className="text-center text-xs tabular-nums">
+      <TableCell data-label={t("table.findings")} className="register-totals text-center tabular-nums">
         {(() => {
           const f = task.findings;
           const total = f ? f.critical + f.high + f.medium + f.low : 0;
@@ -1252,17 +1253,17 @@ const TaskRow = React.memo(function TaskRow({
           );
         })()}
       </TableCell>
-      <TableCell className="text-center text-xs tabular-nums">
+      <TableCell data-label={t("table.runningWorker")} className="register-workers text-center tabular-nums">
         {task.in_flight && task.in_flight > 0 ? (
           <span className="text-foreground font-medium">{task.in_flight}</span>
         ) : (
           <span className="text-muted-foreground">0</span>
         )}
       </TableCell>
-      <TableCell className="text-muted-foreground text-right text-xs whitespace-nowrap tabular-nums">
+      <TableCell data-label={t("table.created")} className="register-stamp text-right text-xs tabular-nums">
         {fmtDateTime(task.created_unix)}
       </TableCell>
-      <TableCell className="text-right text-xs whitespace-nowrap tabular-nums">
+      <TableCell data-label={t("table.duration")} className="register-elapsed text-right text-xs tabular-nums">
         {(() => {
           const secs = taskDuration(task, nowSec);
           if (secs <= 0) return <span className="text-muted-foreground">—</span>;
@@ -1274,7 +1275,8 @@ const TaskRow = React.memo(function TaskRow({
         })()}
       </TableCell>
       <TableCell
-        className="text-right text-xs whitespace-nowrap tabular-nums"
+        data-label="Token"
+        className="register-tokens text-right text-xs tabular-nums"
         title={
           task.tokens
             ? t("row.tokenTitle", {
@@ -1286,18 +1288,22 @@ const TaskRow = React.memo(function TaskRow({
         }
       >
         {task.tokens ? (
-          <span className="text-muted-foreground">
-            {t("row.tokenIn")} <span className="text-foreground">{fmtTokens(task.tokens.input_tokens)}</span>
-            {` · ${t("row.tokenCache")} `}
-            <span className="text-foreground">{fmtTokens(task.tokens.cache_read_tokens)}</span>
-            {` · ${t("row.tokenOut")} `}
-            <span className="text-foreground">{fmtTokens(task.tokens.output_tokens)}</span>
+          <span className="token-values">
+            <span>
+              {t("row.tokenIn")} <b>{fmtTokens(task.tokens.input_tokens)}</b>
+            </span>
+            <span>
+              {t("row.tokenCache")} <b>{fmtTokens(task.tokens.cache_read_tokens)}</b>
+            </span>
+            <span>
+              {t("row.tokenOut")} <b>{fmtTokens(task.tokens.output_tokens)}</b>
+            </span>
           </span>
         ) : (
           "—"
         )}
       </TableCell>
-      <TableCell className="sticky right-0 z-10 bg-card text-right shadow-[-1px_0_0_0_hsl(var(--border))] group-hover:bg-muted/50">
+      <TableCell className="register-row-end text-right">
         <div className="flex items-center justify-end gap-0.5">
           <Button size="icon" variant="ghost" asChild aria-label={t("row.viewDetail")} title={t("row.viewDetail")}>
             <Link href={`/function/tasks/detail?id=${encodeURIComponent(task.id)}`}>
@@ -1389,7 +1395,7 @@ function TaskNameEditor({ task, onRename }: { task: Task; onRename: (task: Task,
         className="min-w-0 truncate rounded-sm hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         title={task.name?.trim() ? task.name : task.description}
       >
-        {task.name?.trim() ? task.name : <span className="text-muted-foreground">{t("row.unnamed")}</span>}
+        {task.name?.trim() || task.description || t("row.unnamed")}
       </Link>
       <Button
         type="button"
@@ -1801,8 +1807,8 @@ function TaskArchivesPanel({ onChanged }: { onChanged: () => void }) {
 
   return (
     <Card>
-      <CardContent className="flex flex-col gap-4 px-0 pt-6">
-        <div className="flex flex-wrap items-center gap-2 px-4 lg:px-6">
+      <CardContent className="flex flex-col gap-4 px-0">
+        <div className="list-toolbar flex flex-wrap items-center gap-2 px-4">
           <div className="relative w-full sm:max-w-xs">
             <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
@@ -1822,7 +1828,7 @@ function TaskArchivesPanel({ onChanged }: { onChanged: () => void }) {
               setPage(1);
             }}
           >
-            <SelectTrigger className="w-36">
+            <SelectTrigger aria-label={t("archive.statePlaceholder")} className="w-36">
               <SelectValue placeholder={t("archive.statePlaceholder")} />
             </SelectTrigger>
             <SelectContent>
@@ -1871,7 +1877,7 @@ function TaskArchivesPanel({ onChanged }: { onChanged: () => void }) {
             <Spinner />
           </div>
         ) : archives.length === 0 ? (
-          <Empty className="mx-4 border border-dashed lg:mx-6">
+          <Empty className="mx-4 w-auto border border-dashed py-12">
             <EmptyHeader>
               <EmptyTitle>{t("archive.emptyTitle")}</EmptyTitle>
               <EmptyDescription>{t("archive.emptyDescription")}</EmptyDescription>

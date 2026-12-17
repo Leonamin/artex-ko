@@ -172,18 +172,7 @@ export function FindingsTable({
           const retest = f.finding_id ? activeRetests[f.finding_id] : undefined;
           return (
             <React.Fragment key={rowKey}>
-              <TableRow
-                className="cursor-pointer"
-                role="button"
-                tabIndex={0}
-                aria-expanded={open}
-                onClick={() => onToggleRow(f)}
-                onKeyDown={(event) => {
-                  if (event.target !== event.currentTarget || (event.key !== "Enter" && event.key !== " ")) return;
-                  event.preventDefault();
-                  onToggleRow(f);
-                }}
-              >
+              <TableRow className="cursor-pointer" data-expanded={open} onClick={() => onToggleRow(f)}>
                 <TableCell onClick={(e) => e.stopPropagation()}>
                   {f.finding_id && (
                     <Checkbox
@@ -194,9 +183,18 @@ export function FindingsTable({
                   )}
                 </TableCell>
                 <TableCell>
-                  <ChevronRightIcon
-                    className={cn("size-4 text-muted-foreground transition-transform", open && "rotate-90")}
-                  />
+                  <button
+                    type="button"
+                    className="grid size-6 place-content-center rounded focus-visible:outline-2 focus-visible:outline-ring"
+                    aria-label={t(open ? "table.collapse" : "table.expand", {
+                      name: f.name || f.vulnclass || t("table.unclassified"),
+                    })}
+                    aria-expanded={open}
+                  >
+                    <ChevronRightIcon
+                      className={cn("size-4 text-muted-foreground transition-transform", open && "rotate-90")}
+                    />
+                  </button>
                 </TableCell>
                 <TableCell>
                   <StatusBadge domain="severity" value={f.severity} dot />
@@ -242,7 +240,11 @@ export function FindingsTable({
                 <TableCell onClick={(e) => e.stopPropagation()}>
                   {f.finding_id ? (
                     <Select value={f.status} onValueChange={(v) => onStatusChange(f, v as FindingStatus)}>
-                      <SelectTrigger size="sm" className="h-7 w-full border-none px-1 shadow-none focus-visible:ring-0">
+                      <SelectTrigger
+                        aria-label={t("table.colStatus")}
+                        size="sm"
+                        className="h-7 w-full border-none px-1 shadow-none focus-visible:ring-0"
+                      >
                         <StatusBadge domain="finding" value={f.status} dot />
                       </SelectTrigger>
                       <SelectContent position="popper" align="end">

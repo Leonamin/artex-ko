@@ -855,18 +855,9 @@ export default function LLMPage() {
             {profiles.map((p) => {
               const h = healthOf(p, health.get(p.id));
               return (
-                // biome-ignore lint/a11y/useSemanticElements: 卡片内含自己的操作按钮，用原生 <button> 会造成按钮嵌套（非法 HTML）
                 <Card
                   key={p.id}
-                  role="button"
-                  tabIndex={0}
                   onClick={() => openEditor(p)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      openEditor(p);
-                    }
-                  }}
                   className={cn(
                     "cursor-pointer gap-0 py-4 outline-none transition-colors hover:border-foreground/30",
                     p.is_default && "border-amber-400/50 bg-amber-400/5",
@@ -882,7 +873,12 @@ export default function LLMPage() {
                       />
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="truncate font-medium text-sm">{p.name}</span>
+                          <button
+                            type="button"
+                            className="truncate rounded text-left font-medium text-sm focus-visible:outline-2 focus-visible:outline-ring"
+                          >
+                            {p.name}
+                          </button>
                           <Badge variant="outline" className="uppercase">
                             {p.format}
                           </Badge>

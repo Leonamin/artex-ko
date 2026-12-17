@@ -36,7 +36,7 @@ import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/in
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { api } from "@/lib/api";
@@ -817,22 +817,20 @@ export default function FindingsPage() {
   );
 
   return (
-    <div className="flex flex-1 flex-col gap-4 md:gap-6">
+    <Tabs value={view} onValueChange={(v) => setView(v as FindingView)} className="flex-1 gap-4 md:gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold tracking-tight">{t("title")}</h1>
           <p className="text-muted-foreground text-sm">{t("subtitle")}</p>
         </div>
-        <Tabs value={view} onValueChange={(v) => setView(v as FindingView)}>
-          <TabsList>
-            <TabsTrigger value="flat">{t("view.flat")}</TabsTrigger>
-            <TabsTrigger value="grouped">{t("view.grouped")}</TabsTrigger>
-            <TabsTrigger value="asset">{t("view.asset")}</TabsTrigger>
-          </TabsList>
-        </Tabs>
+        <TabsList aria-label={t("title")}>
+          <TabsTrigger value="flat">{t("view.flat")}</TabsTrigger>
+          <TabsTrigger value="grouped">{t("view.grouped")}</TabsTrigger>
+          <TabsTrigger value="asset">{t("view.asset")}</TabsTrigger>
+        </TabsList>
       </div>
-      <div className="flex flex-1 flex-col gap-4 md:gap-6">
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+      <TabsContent value={view} className="flex flex-1 flex-col gap-4 text-base md:gap-6">
+        <div className="summary-strip grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
           {statCards.map((stat) => {
             const StatIcon = stat.icon;
             return (
@@ -887,7 +885,7 @@ export default function FindingsPage() {
           </ToggleGroup>
 
           <Select value={status} onValueChange={(v) => setStatus(v as "all" | FindingStatus)}>
-            <SelectTrigger size="sm" className="w-32">
+            <SelectTrigger aria-label={t("status.placeholder")} size="sm" className="w-32">
               <SelectValue placeholder={t("status.placeholder")} />
             </SelectTrigger>
             <SelectContent>
@@ -901,7 +899,7 @@ export default function FindingsPage() {
           </Select>
 
           <Select value={vulnclass} onValueChange={setVulnclass}>
-            <SelectTrigger size="sm" className="w-40">
+            <SelectTrigger aria-label={t("vulnclass.placeholder")} size="sm" className="w-40">
               <SelectValue placeholder={t("vulnclass.placeholder")} />
             </SelectTrigger>
             <SelectContent>
@@ -915,7 +913,7 @@ export default function FindingsPage() {
           </Select>
 
           <Select value={task} onValueChange={setTask}>
-            <SelectTrigger size="sm" className="w-48">
+            <SelectTrigger aria-label={t("task.placeholder")} size="sm" className="w-48">
               <SelectValue placeholder={t("task.placeholder")} />
             </SelectTrigger>
             <SelectContent>
@@ -942,7 +940,7 @@ export default function FindingsPage() {
           </Select>
 
           <Select value={sort} onValueChange={(v) => setSort(v as "severity" | "time")}>
-            <SelectTrigger size="sm" className="w-36">
+            <SelectTrigger aria-label={t("sort.label")} size="sm" className="w-36">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -1132,7 +1130,7 @@ export default function FindingsPage() {
             />
           </div>
         )}
-      </div>
+      </TabsContent>
 
       {retestFinding?.finding_id ? (
         <FindingRetestDialog
@@ -1266,6 +1264,6 @@ export default function FindingsPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+    </Tabs>
   );
 }

@@ -50,6 +50,7 @@ function Row({
   onStatus: (f: Finding, next: FindingStatus) => void;
 }) {
   const t = useTranslations("taskDetail.findings");
+  const statusLabel = useTranslations("findings.detail");
   const tStatus = useTranslations("status");
   const [open, setOpen] = React.useState(false);
   return (
@@ -93,7 +94,11 @@ function Row({
         )}
         {f.finding_id && !f.inherited ? (
           <Select value={f.status} onValueChange={(v) => onStatus(f, v as FindingStatus)}>
-            <SelectTrigger size="sm" className="h-7 w-28 shrink-0 border-none px-1 shadow-none focus-visible:ring-0">
+            <SelectTrigger
+              aria-label={statusLabel("fieldStatus")}
+              size="sm"
+              className="h-7 w-28 shrink-0 border-none px-1 shadow-none focus-visible:ring-0"
+            >
               <StatusBadge domain="finding" value={f.status} dot />
             </SelectTrigger>
             <SelectContent position="popper" align="end">

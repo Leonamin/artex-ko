@@ -15,6 +15,7 @@
       "welcome": "欢迎回来，请输入密码以继续使用 ARTEX"
     },
     "setup": {
+      "checking": "正在检查初始设置状态…",
       "confirmPassword": "确认密码",
       "confirmPlaceholder": "再次输入密码",
       "desc": "首次使用 ARTEX，请为账户设置一个登录密码（至少 8 位）",
@@ -30,7 +31,11 @@
       "setupToken": "设置令牌",
       "setupTokenPlaceholder": "服务器控制台日志 [auth] 行中打印的 32 位令牌",
       "setupTokenHelp": "为防止远程抢占管理员账户，需要输入仅在服务器启动终端（Docker 为 docker compose logs artex）中打印的设置令牌。",
-      "errorTokenEmpty": "请输入设置令牌"
+      "errorTokenEmpty": "请输入设置令牌",
+      "unavailableTitle": "无法确认初始化状态",
+      "unavailableDesc": "为保护现有密码，已暂停初始化。请稍后重试。",
+      "retry": "重试",
+      "errorTooLong": "密码不能超过 72 字节。"
     },
     "terms": {
       "a1Body": "本软件（ARTEX）是一款基于 GNU Affero General Public License v3.0（AGPL-3.0）发布的开源程序。您可依据该协议自由使用、复制、修改和分发本软件；但任何衍生作品（包括通过网络向第三方提供的在线服务）均须同样以 AGPL-3.0 协议开源并向使用者公开对应的完整源代码。AGPL-3.0 完整条款以随附的 LICENSE 文件为准。",
@@ -145,11 +150,39 @@
     "verOld": "旧版",
     "viewTasks": "查看任务"
   },
+  "appearance": {
+    "title": "显示设置",
+    "palette": "主题预设",
+    "fonts": "字体",
+    "mode": "显示模式",
+    "light": "浅色",
+    "dark": "深色",
+    "system": "系统",
+    "page": "页面宽度",
+    "centered": "居中",
+    "wide": "全宽",
+    "bar": "顶部导航",
+    "sticky": "固定",
+    "scroll": "滚动",
+    "side": "侧边栏样式",
+    "inset": "内嵌",
+    "sidebar": "标准",
+    "floating": "悬浮",
+    "collapse": "收起方式",
+    "icon": "图标",
+    "offcanvas": "隐藏",
+    "restore": "恢复默认设置",
+    "changeTheme": "切换主题 · 当前{mode}"
+  },
   "header": {
+    "navigation": "菜单",
+    "navigationHint": "请选择页面。",
+    "sidebar": "切换侧边栏",
     "updateBadge": "新版本 {latest}",
     "updateBadgeShort": "新版本",
     "updateTitle": "发现新版本 {latest}，点击前往更新",
-    "version": "版本 · {version}"
+    "version": "版本 · {version}",
+    "closeMenu": "关闭菜单"
   },
   "nav": {
     "group": {
@@ -264,6 +297,8 @@
       "title": "渗透测试报告（Markdown）",
       "copy": "复制",
       "loading": "加载中…",
+      "loadError": "无法加载报告，请重试。",
+      "retry": "重试",
       "empty": "暂无报告",
       "copySuccess": "已复制 Markdown",
       "copyError": "复制失败，请手动选择文本复制"
@@ -996,7 +1031,8 @@
       "noNote": "（无备注）",
       "empty": "（空）",
       "compareCurrent": "与当前版本对比",
-      "loadToEditor": "加载到编辑器"
+      "loadToEditor": "加载到编辑器",
+      "view": "查看版本 {version}"
     },
     "diff": {
       "title": "版本对比：v{from} → v{to}（当前）",
@@ -1262,12 +1298,19 @@
       "loading": "加载中…"
     }
   },
+  "accessibility": {
+    "allRows": "选择本页所有行",
+    "row": "选择第 {id} 项",
+    "action": "规则操作",
+    "type": "规则类型"
+  },
   "pagination": {
     "perPage": "条/页",
     "range": "{from}–{to} / 共 {total} 条",
     "empty": "共 0 条",
     "prev": "上一页",
-    "next": "下一页"
+    "next": "下一页",
+    "pageSize": "每页数量"
   },
   "findings": {
     "title": "发现",
@@ -1308,7 +1351,8 @@
     },
     "sort": {
       "severity": "按严重度",
-      "time": "按时间"
+      "time": "按时间",
+      "label": "排序方式"
     },
     "selectedCount": "已选 {count} 条",
     "export": "导出",
@@ -1401,7 +1445,9 @@
       "detailReport": "详细报告",
       "reportCopied": "已复制详细报告",
       "reportLoadFailed": "报告加载失败。",
-      "reportEmpty": "暂无详细报告。"
+      "reportEmpty": "暂无详细报告。",
+      "expand": "查看 {name} 摘要",
+      "collapse": "收起 {name} 摘要"
     },
     "assetTree": {
       "kind": {
@@ -1649,7 +1695,10 @@
       "colType": "类型",
       "colPattern": "模式",
       "colAction": "策略",
-      "colEnabled": "启用"
+      "colEnabled": "启用",
+      "enabled": "启用规则 {name}",
+      "edit": "编辑规则 {name}",
+      "delete": "删除规则 {name}"
     },
     "target": {
       "tool_name": "工具名",
@@ -1876,9 +1925,18 @@
     "descLabel": "描述",
     "descPlaceholder": "一句话说明这个 Agent 是干什么的",
     "create": "创建",
-    "editorDescFallback": "提示词、配置、可见资源与工具绑定"
+    "editorDescFallback": "提示词、配置、可见资源与工具绑定",
+    "back": "返回智能体列表"
   },
   "logsPage": {
+    "info": "信息",
+    "warn": "警告",
+    "error": "错误",
+    "time": "时间",
+    "level": "级别",
+    "source": "来源",
+    "content": "内容",
+    "noMatch": "没有匹配的日志。",
     "title": "系统日志",
     "subtitle": "后端实时日志流(planner / worker / 数据库 / 流量 …)",
     "filterPlaceholder": "过滤(文本 / tag)…",
@@ -2150,7 +2208,11 @@
     "detailTitle": "工具执行详情",
     "inputLabel": "输入 Input",
     "outputLabel": "输出 Output",
-    "emptyOutput": "（空）"
+    "emptyOutput": "（空）",
+    "loadFailed": "无法加载执行记录。",
+    "statsFailed": "无法加载统计数据。",
+    "loading": "正在加载执行记录。",
+    "statsLoading": "正在加载统计数据。"
   },
   "workspace": {
     "crumbRoot": "工作空间",
@@ -2214,7 +2276,12 @@
     "deleteDesc": "将永久删除该任务的所有 LLM 调用记录（含请求/响应原文），此操作不可撤销。",
     "cancel": "取消",
     "deleting": "删除中…",
-    "confirmDelete": "确认删除"
+    "confirmDelete": "确认删除",
+    "loadFailed": "无法加载 LLM 记录。",
+    "detailFailed": "无法加载详细记录。",
+    "closeDetail": "关闭详细记录",
+    "request": "请求",
+    "response": "响应"
   },
   "assetSync": {
     "title": "资产同步",
@@ -3067,6 +3134,14 @@
     }
   },
   "settingsPage": {
+    "groups": {
+      "general": "版本和输入方式",
+      "privacy": "记录和保护",
+      "connection": "连接设置",
+      "runtime": "运行环境"
+    },
+    "unavailable": "无法加载系统设置。请刷新页面后重试。",
+    "checking": "正在加载系统设置。",
     "title": "系统配置",
     "subtitle": "全局运行时开关",
     "save": "保存",

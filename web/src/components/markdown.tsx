@@ -47,10 +47,24 @@ const components: Components = {
   td: ({ node, ...p }) => <td className="border border-border px-2 py-1 align-top" {...p} />,
 };
 
-export function Markdown({ text }: { text: string }) {
+// Only standalone documents need an outline. Inline snippets keep their compact style.
+const documentComponents: Components = {
+  ...components,
+  pre: ({ node, ...p }) => (
+    // biome-ignore lint/a11y/noNoninteractiveTabindex: A wide code example scrolls independently.
+    <pre tabIndex={0} className="my-1.5 overflow-auto rounded-md bg-muted/70 p-2.5 text-xs leading-relaxed" {...p} />
+  ),
+  h1: ({ node, ...p }) => <h2 {...p} />,
+  h2: ({ node, ...p }) => <h3 {...p} />,
+  h3: ({ node, ...p }) => <h4 {...p} />,
+  h4: ({ node, ...p }) => <h5 {...p} />,
+  h5: ({ node, ...p }) => <h6 {...p} />,
+};
+
+export function Markdown({ text, document = false }: { text: string; document?: boolean }) {
   return (
     <div className="min-w-0 space-y-1.5 text-sm [&>*:first-child]:mt-0">
-      <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
+      <ReactMarkdown remarkPlugins={[remarkGfm]} components={document ? documentComponents : components}>
         {text}
       </ReactMarkdown>
     </div>

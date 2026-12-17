@@ -418,7 +418,7 @@ export default function ToolsPage() {
         </TabsList>
 
         <TabsContent value="system">
-          <Card>
+          <Card className="catalog-panel">
             <CardHeader>
               <CardTitle>{t("tabSystem")}</CardTitle>
               <CardDescription>
@@ -433,7 +433,7 @@ export default function ToolsPage() {
                   {query.trim() ? t("systemNoMatch") : t("systemEmpty")}
                 </p>
               ) : (
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="catalog-grid grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   {systemTools.map((tool) => (
                     <ToolGridCard key={tool.key} tool={tool} onClick={() => openTool(tool)} />
                   ))}
@@ -444,7 +444,7 @@ export default function ToolsPage() {
         </TabsContent>
 
         <TabsContent value="custom">
-          <Card>
+          <Card className="catalog-panel">
             <CardHeader>
               <div className="flex items-start justify-between gap-3">
                 <div>
@@ -466,7 +466,7 @@ export default function ToolsPage() {
                   {query.trim() ? t("customNoMatch") : t("customEmpty")}
                 </p>
               ) : (
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="catalog-grid grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   {customTools.map((tool) => (
                     <ToolGridCard key={tool.key} tool={tool} onClick={() => openTool(tool)} />
                   ))}
