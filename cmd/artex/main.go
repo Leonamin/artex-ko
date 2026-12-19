@@ -13,6 +13,7 @@ import (
 	"os/signal"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"syscall"
 	"time"
 
@@ -117,7 +118,11 @@ func run() int {
 		skillDir = abs
 	}
 	log.Printf("[config] skill 디렉터리: %s", skillDir)
-	srv := server.New(ctx, mgr, skillDir, *dataDir, config.BaseDir())
+	keyDir := strings.TrimSpace(os.Getenv("ARTEX_KEY_DIR"))
+	if keyDir == "" {
+		keyDir = config.BaseDir()
+	}
+	srv := server.New(ctx, mgr, skillDir, *dataDir, keyDir)
 	srv.WarnIfExposed(*addr)
 	httpSrv := &http.Server{
 		Addr:              *addr,
